@@ -1,0 +1,35 @@
+# 秘密情報（コミットしない）
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pfx
+keystore.properties
+
+# Gradle / ビルド成果物
+.gradle/
+build/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# ローカル設定
+local.properties
+
+# Claude Code の個人設定（共有する .claude/agents/ はコミットする）
+.claude/settings.local.json
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.navigation/
+.kotlin/
+
+# OS
+.DS_Store
+Thumbs.db
