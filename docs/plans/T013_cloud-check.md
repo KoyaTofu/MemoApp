@@ -109,8 +109,11 @@
 #### 手順
 | 順 | すること | 飛ばす条件 |
 |---|---|---|
-| 1 | `mktemp -d` で新しい空の一時ディレクトリを作る。cmdline-tools（下の表）を `curl --fail` でそこに保存する。`sha256sum -c` で照合し、合わなければ止める | `$ANDROID_HOME/cmdline-tools/latest/bin/android` がある |
+| 1 | `$ANDROID_HOME/cmdline-tools/` を作り（`mkdir -p`）、その中に `mktemp -d -p "$ANDROID_HOME/cmdline-tools"` で新しい空の一時ディレクトリを作る。cmdline-tools（下の表）を `curl --fail` でそこに保存する。`sha256sum -c` で照合し、合わなければ止める | `$ANDROID_HOME/cmdline-tools/latest/bin/android` がある |
 | 2 | 照合が通ってから、一時ディレクトリの中で `unzip` する。zip の直下にある `cmdline-tools/` を `$ANDROID_HOME/cmdline-tools/latest` に移す。終わったら一時ディレクトリを消す | 1 と同じ |
+
+- 一時ディレクトリを `$ANDROID_HOME/cmdline-tools/` の中に作るのは、移す先と同じファイルシステムにして、`mv` を名前の変更だけで済ませるため（途中で止まっても半端な `latest` が残りにくい）
+- 一時ディレクトリは `trap` で、失敗したときも消す。消すのはスクリプトが自分で作った一時ディレクトリだけにする
 | 3 | `"$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install "build-tools;36.0.0" "platforms;android-37.0"` を実行する | `$ANDROID_HOME/build-tools/36.0.0/package.xml` と `$ANDROID_HOME/platforms/android-37.0/package.xml` が両方ある |
 
 - zip の中は `cmdline-tools/bin/...` の形で、`cmdline-tools/` が直下にある（レビュー担当が zip を取得して確かめた）
@@ -297,8 +300,8 @@ fi
 | V-2 引数がそのまま渡る | `bash scripts/check.sh -x lint --dry-run` の出力に `lint` のタスクがなく、`test` のタスクがある | 手で実行（クラウド） |
 | V-3 Gradle の失敗の終了コードが返る | `bash scripts/check.sh 存在しないタスク名` の終了コードが 0 以外で、2 ではない（Gradle の終了コード） | 手で実行（クラウド） |
 | V-4 指定した `ANDROID_HOME` がないとき | `ANDROID_HOME=/nonexistent bash scripts/check.sh` で、メッセージが出て終了コード 2。Gradle が動かない | 手で実行（クラウド） |
-| V-5 SDK がどこにもないとき | `/opt/android-sdk` を `mv` で一時的に退避する（例：`/opt/android-sdk.bak`）。`ANDROID_HOME`・`ANDROID_SDK_ROOT` を外し、`HOME` を空の一時ディレクトリにして実行し、メッセージが出て終了コード 2 になることを確かめる。確かめたら `mv` で必ず戻す（確認したいこと 13） | 手で実行（クラウド） |
-| V-6 Java の決め方 | (1) `release` に `JAVA_VERSION="17"` と書いた偽の `JAVA_HOME` を渡しても、`PATH` の Java 21（候補 2）に切り替わって動く。(2) 偽の `JAVA_HOME` と `java` のない `PATH` でも、候補 3 で `/usr/lib/jvm` の Java 21 に切り替わって動く。(3) CRLF で `JAVA_VERSION="21"` と書いた偽の `JAVA_HOME` は 21 と判定される。(4) Java が1つもないときのメッセージと終了コード 2 は、実行では作りにくい（`/usr/lib/jvm` で見つかる。`/bin` が `/usr/bin` へのリンクの環境もある）ので、コードを読んで確かめる | 手で実行（クラウド）とコードの確認 |
+| V-5 SDK がどこにもないとき | `/opt/android-sdk` を `mv` で一時的に退避し、`ANDROID_HOME`・`ANDROID_SDK_ROOT` を外し、`HOME` を空の一時ディレクトリにして実行する。メッセージが出て終了コード 2 になることを確かめる。退避・実行・終了コードの記録・戻すまでを、1つのコマンドで行う（途中で失敗しても戻るように、`&&` ではなく `;` でつなぐ）。例：`mv /opt/android-sdk /opt/android-sdk.bak; (env -u ANDROID_HOME -u ANDROID_SDK_ROOT HOME="$(mktemp -d)" bash scripts/check.sh; echo "exit=$?"); mv /opt/android-sdk.bak /opt/android-sdk`。最後に `/opt/android-sdk` が戻ったことを確かめる（確認したいこと 13） | 手で実行（クラウド） |
+| V-6 Java の決め方 | (1) `release` に `JAVA_VERSION="17"` と書いた偽の `JAVA_HOME` を渡しても、`PATH` の Java 21（候補 2）に切り替わって動く。(2) 偽の `JAVA_HOME` と `java` のない `PATH` で実行すると、標準エラー出力の Java の行が `/usr/lib/jvm/java-21-openjdk-amd64`（候補 3）になる。判定はこの行だけにし、Gradle が最後まで動くかは問わない。この環境は `/bin` が `/usr/bin` へのリンクで、`gradlew` が使う `ls`・`uname`・`xargs`・`sed` も `/usr/bin` にある。このため `java` のない `PATH` は、`check.sh` が使うコマンドだけのリンクを置いた一時ディレクトリで作る。(3) CRLF で `JAVA_VERSION="21"` と書いた偽の `JAVA_HOME` は 21 と判定される。(4) Java が1つもないときのメッセージと終了コード 2 は、実行では作りにくい（`/usr/lib/jvm` で見つかる。`/bin` が `/usr/bin` へのリンクの環境もある）ので、コードを読んで確かめる | 手で実行（クラウド）とコードの確認 |
 | V-7 別のディレクトリから実行できる | `/tmp` などから `bash <リポジトリ>/scripts/check.sh --dry-run` が動く | 手で実行（クラウド） |
 | V-8 SDK の入れ方が再現できる | 新しいクラウドセッションで、人が手を加えずにセットアップスクリプト（案 C）だけで SDK が入り、`licenses/android-sdk-license` ができ、V-1 が通る。`setup-android-sdk.sh` を2回実行しても、2回目は取得と部品の導入を飛ばす | 手で実行（クラウド。新しいセッションは進行役か人が開く）。セッションが clone するブランチに `setup-android-sdk.sh` がないと動かないので、マージの後でないと確かめられないことがある。そのときは、作業ブランチで `setup-android-sdk.sh` を手で（root で）実行して確かめ、新しいセッションでの確認はマージの後に人か進行役が行う |
 | V-9 改行コードと実行権限 | `git ls-files --eol scripts/*.sh` が `i/lf w/lf`、`git ls-files -s scripts/*.sh` が `100755` | 手で実行 |
