@@ -1,6 +1,6 @@
 # 実装計画 T013：クラウド（Linux）での検証
 
-- 対象の仕様：`docs/spec.md` の該当なし（開発の土台のタスク。受け入れ条件 F番号はない）
+- 対象の仕様：`docs/spec.md` に該当なし（開発の土台のタスク。受け入れ条件 F番号はない）
 - 対象のタスク：`docs/tasks.md` の T013
 - 状態：承認待ち
 - 承認：（承認した日付を書く）
@@ -29,24 +29,34 @@
 #### 使い方
 - `bash scripts/check.sh [追加の Gradle 引数]`
 - 先頭は `#!/usr/bin/env bash` と `set -euo pipefail`
+- 先頭のコメントは `check.ps1` と同じく「lint と単体テストをまとめて実行する（AGENTS.md「コマンド」）」と使い方の1行にする（T002 はこのコメントを直す前提でいる）
 - どのディレクトリから実行しても、スクリプトの1つ上（リポジトリのルート）に移ってから Gradle を呼ぶ
-- 実行権限（`100755`）を付けてコミットする。ただし説明のコマンドは `bash scripts/check.sh` にし、実行権限に頼らない
+- 実行権限（`100755`）を `git update-index --chmod=+x` で付けてコミットする（T012 の計画の「T013 への引き継ぎ」）。ただし説明のコマンドは `bash scripts/check.sh` にし、実行権限に頼らない
+- `*.sh` は T012 の `.gitattributes`（`eol=lf`）で LF になる。ほかのテキストは作業ツリーで CRLF になる
+
+#### CRLF の作業ツリーで気をつけること（T012 の計画の「T013 への引き継ぎ」）
+| 場面 | 扱い |
+|---|---|
+| リポジトリの CRLF のテキスト（`*.properties`・`*.toml` など）をシェルで読む | `check.sh`・`setup-android-sdk.sh` では読まない。読む必要が出たら、`tr -d '\r'` で `\r` を取ってから使う |
+| `grep 'xxx$'` で行末を探す | 2つのスクリプトでは使わない。使うときは `grep -P 'xxx\r?$'` のように `\r` を許す（GNU grep の基本の正規表現では `\r` が CR にならず、`grep 'xxx\r\?$'` は CRLF の行に当たらない） |
+| `$JAVA_HOME/release` を読む | JDK のファイルでリポジトリの外なので LF の見込み。ただし念のため `\r` を取ってから版を読む（どちらの改行でも同じ結果にするため） |
 
 #### Java 21 の決め方（上から順に試し、最初に見つかったものを使う）
 | 順 | 候補 | 確かめ方 |
 |---|---|---|
 | 1 | 環境変数 `JAVA_HOME` | `$JAVA_HOME/release` の `JAVA_VERSION` の先頭の数が 21 以上 |
-| 2 | `PATH` 上の `java` | `readlink -f` で実体をたどり、2つ上のディレクトリを JAVA_HOME の候補にする。その `release` で 1 と同じく確かめる |
-| 3 | `/usr/lib/jvm/*` | 各ディレクトリの `release` で確かめ、21 以上で一番新しいものを使う |
+| 2 | `PATH` 上の `java` | `readlink -f` で実体をたどり、2つ上のディレクトリを `JAVA_HOME` の候補にする。その `release` で 1 と同じく確かめる |
+| 3 | `/usr/lib/jvm/*` | 各ディレクトリの `release` で確かめる。主版が 21 のものを優先し、なければ 21 以上で一番古いものを使う（新しすぎる Java（25 など）は、Gradle や AGP が対応していないおそれがあるため） |
 
 - 見つかったら `JAVA_HOME` に入れて `export` する。変えるのはこのスクリプトの中だけで、シェルの設定ファイル（`~/.bashrc` など）は書き換えない
 - 版の判定は `check.ps1` と同じく `release` ファイルで行う（`java -version` の出力の形に頼らない）
-- 今のクラウドでは 2 で `/usr/bin/java`（OpenJDK 21.0.13）が見つかる見込み
+- 今のクラウドでは `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`（OpenJDK 21.0.13.1）が設定済みで、候補 1 で決まる
+- `JAVA_HOME` が空の文字列のときは、未設定と同じに扱う
 
 #### `ANDROID_HOME` の決め方（上から順に試す）
 | 順 | 候補 | 扱い |
 |---|---|---|
-| 1 | 環境変数 `ANDROID_HOME` | 設定されていればそれを使う。フォルダがなければ、ほかの候補に進まずエラーにする（明示した設定の誤りを隠さないため） |
+| 1 | 環境変数 `ANDROID_HOME` | 設定されていればそれを使う。空の文字列は未設定と同じに扱う（`check.ps1` と同じ）。フォルダがなければ、ほかの候補に進まずエラーにする（明示した設定の誤りを隠さないため） |
 | 2 | 環境変数 `ANDROID_SDK_ROOT` | 1 と同じ |
 | 3 | `/opt/android-sdk` | フォルダがあれば使う（クラウドでの置き場所。`setup-android-sdk.sh` の既定） |
 | 4 | `$HOME/Android/Sdk` | フォルダがあれば使う（Linux 版 Android Studio の既定の置き場所） |
@@ -80,17 +90,18 @@
 | 2 | Java 21 か Android SDK が見つからず、Gradle を呼ばなかった |
 
 - 環境の問題を 2 に分けるのは、AGENTS.md「失敗したときの扱い」で「環境の問題は直さずに報告する」と分けて扱うため
-- Maven Central の一時的な 429（下の「ネットワークの一時的な失敗」）は Gradle の中で起きるので、`check.sh` からは 2 にならず、Gradle の終了コードになる。出力で見分ける（`check.sh` で出力を読んで再実行する処理は作らない。失敗を隠さないため）
+- Maven Central の一時的な 429（下の「ネットワークの一時的な失敗」）は Gradle の中で起きる。このため `check.sh` からは 2 にならず、Gradle の終了コードになる
+- 429 かどうかは出力で見分ける。`check.sh` で出力を読んで再実行する処理は作らない（失敗を隠さないため）
+- `check.ps1` は環境の問題でも `throw`（終了コード 1）になる。`check.ps1` はこのタスクでは変えない（確認したいこと 8）
 
 #### ネットワークの一時的な失敗
 - Maven Central（`repo.maven.apache.org`・`repo1.maven.org`）は、プロキシ経由で一時的に HTTP 429 を返すことがある
 - Gradle の依存と、Robolectric の android-all の取得の両方で起きた。数分おいて流し直すと通った（進行役が確かめた）
 - 扱い：環境の問題とする。出力に `429` があれば、数分おいて1回だけ流し直す。それでも失敗したら直さずに報告する
 - この扱いは AGENTS.md「失敗したときの扱い」の「環境の問題」の例と、`docs/cloud-setup.md` の「よくある失敗」に書く
-- `check.ps1` は環境の問題でも `throw`（終了コード 1）になる。`check.ps1` はこのタスクでは変えない（確認したいこと 8）
 
 ### `scripts/setup-android-sdk.sh` の仕様
-クラウドのセッションごとに SDK を入れるスクリプト。セットアップスクリプトかフックから呼ぶ（次の節で比べる）。
+クラウドのセッションごとに SDK を入れるスクリプト。クラウド環境のセットアップスクリプトから呼ぶ（案 C。次の節で比べる）。
 
 - 入れる場所は `ANDROID_HOME`。未設定なら `/opt/android-sdk`
 - どのディレクトリから実行しても動くようにする（セットアップスクリプトはリポジトリの親で動くため）
@@ -98,9 +109,13 @@
 #### 手順
 | 順 | すること | 飛ばす条件 |
 |---|---|---|
-| 1 | cmdline-tools を取る（下の表）。SHA-256 を照合し、合わなければ止める | `$ANDROID_HOME/cmdline-tools/latest/bin/android` がある |
-| 2 | 新しく作った空の一時ディレクトリで展開する。中の `cmdline-tools/cmdline-tools` を `$ANDROID_HOME/cmdline-tools/latest` に移す | 1 と同じ |
-| 3 | `"$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install "build-tools;36.0.0" "platforms;android-37.0"` を実行する | `$ANDROID_HOME/build-tools/36.0.0` と `$ANDROID_HOME/platforms/android-37.0` が両方ある |
+| 1 | `mktemp -d` で新しい空の一時ディレクトリを作る。cmdline-tools（下の表）を `curl --fail` でそこに保存する。`sha256sum -c` で照合し、合わなければ止める | `$ANDROID_HOME/cmdline-tools/latest/bin/android` がある |
+| 2 | 照合が通ってから、一時ディレクトリの中で `unzip` する。zip の直下にある `cmdline-tools/` を `$ANDROID_HOME/cmdline-tools/latest` に移す。終わったら一時ディレクトリを消す | 1 と同じ |
+| 3 | `"$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install "build-tools;36.0.0" "platforms;android-37.0"` を実行する | `$ANDROID_HOME/build-tools/36.0.0/package.xml` と `$ANDROID_HOME/platforms/android-37.0/package.xml` が両方ある |
+
+- zip の中は `cmdline-tools/bin/...` の形で、`cmdline-tools/` が直下にある（レビュー担当が zip を取得して確かめた）
+- `$ANDROID_HOME/cmdline-tools/latest` があるのに `bin/android` がないときは、途中で止まった残りとみなす。上書きせず、メッセージ（`cmdline-tools/latest が不完全です。消してから流し直してください：<パス>`）を出して止める（終了コード 1）。消すのは削除の操作なので、スクリプトでは行わない
+- 手順 3 の判定に `package.xml` を使うのは、途中で止まって中身が足りないフォルダを、入っていると誤って飛ばさないため（`package.xml` は部品の導入の最後にできる）
 
 | 項目 | 値 |
 |---|---|
@@ -113,6 +128,10 @@
   - AGP の自動ダウンロードは、ライセンスが未同意のため失敗した（進行役が確かめた）
   - 新しい cmdline-tools の `sdkmanager --licenses` は「不要」と出るだけで、ライセンスのファイルを作らない
   - `android sdk install` で入れると `licenses/android-sdk-license` もでき、その後の `gradlew check` が通る
+  - ライセンスのファイルがあれば、AGP は足りない部品を自分で入れる。それでも2つを明示するのは、取得をセットアップの時に済ませ、`check.sh` の初回を短くし、取得の失敗をビルドの失敗と分けるため
+- `platform-tools` は明示しない。AGP が `gradlew check` の中で自動で入れる（進行役が確かめた。ログ：`Installing Android SDK Platform-Tools v.37.0.3`）
+  - 明示しない理由：AGP が求める版に任せられ、スクリプトで版を追いかけなくてよいため
+  - このため、各セッションの最初の `check.sh` で `platform-tools` の取得が起きる
 - `sdkmanager` は非推奨なので使わない。後継の `android sdk install` を使う
 - 何度実行しても同じ結果になる（入っているものは飛ばす）
 - 必要なコマンド（`curl`・`unzip`・`sha256sum`）がなければ、名前を出して止める（終了コード 2）
@@ -134,12 +153,15 @@
 - セットアップスクリプトに貼る内容は次のとおり。`docs/cloud-setup.md` に書く
 
 ```bash
-if [ -d MemoApp ]; then
-  bash MemoApp/scripts/setup-android-sdk.sh
+if [ -f MemoApp/scripts/setup-android-sdk.sh ]; then
+  bash MemoApp/scripts/setup-android-sdk.sh || echo "警告：Android SDK を入れられませんでした（docs/cloud-setup.md）" >&2
 fi
 ```
 
-- `if [ -d MemoApp ]` で囲むのは、リポジトリがないセッションでセットアップが失敗しないようにするため
+- `if [ -f MemoApp/scripts/setup-android-sdk.sh ]` で囲むのは、リポジトリがないセッションや、T013 がまだ入っていないブランチのセッションで、セットアップが失敗しないようにするため
+- SDK の導入が失敗しても、セットアップは止めずに続ける（`|| echo ...`）
+  - 理由：セットアップが止まるとセッションが始まらず、SDK の要らない作業（書類の作業など）もできなくなるため
+  - 失敗は、警告と `check.sh` の結果（終了コード 2、または Gradle の SDK のエラー）で分かる。AI は環境の問題として報告する
 - `ANDROID_HOME` は渡さない。`setup-android-sdk.sh` の既定（`/opt/android-sdk`）と `check.sh` の候補 3 が同じ場所なので、そろう
 
 ### 書類の書き換え
@@ -183,7 +205,7 @@ fi
 | 箇所 | 変更 |
 |---|---|
 | 秘密情報（6行目） | 「`ANDROID_HOME`（`scripts\check.ps1` が設定する）」を「`scripts\check.ps1`・`scripts/check.sh` が設定する」にする |
-| 公開リポジトリのルール（12行目） | Linux のパスは `/opt/android-sdk` や `$HOME` で書く、を足す |
+| 公開リポジトリのルール（12行目） | 「Linux のパスは `/opt/android-sdk` や `$HOME` で書く」を足す |
 | 事前に確認が必要な操作 | 行を足す：「クラウド環境の設定の変更（ネットワークの許可・セットアップスクリプト・環境変数）」。伝えること：変える項目と値。設定は人が行う |
 | 確認なしでしてよい操作 | `scripts/check.sh` の実行を足す。`scripts/setup-android-sdk.sh` のクラウドのコンテナでの実行も足す（確認したいこと 5） |
 | 確認なしでしてよい操作（31行目） | push の条件に `scripts/check.sh` が通った場合も含める |
@@ -207,6 +229,7 @@ fi
 
 - セットアップスクリプトに貼る内容（案 C の3行）と、設定の場所。作業ディレクトリがリポジトリの親であること
 - 入れる部品（`build-tools;36.0.0`・`platforms;android-37.0`）と、AGP を上げたときに直す場所
+- `platform-tools` は AGP が `gradlew check` の中で自動で入れる（ライセンスのファイルがあるため）
 - ライセンス：`android sdk install` で入れると `licenses/android-sdk-license` ができる。`sdkmanager --licenses` ではできない
 - 手で入れるとき：root で `bash scripts/setup-android-sdk.sh` を実行する
 - 確かめ方：`bash scripts/check.sh` が通ること
@@ -217,6 +240,7 @@ fi
 | `$'\r'` のエラー | 改行コードが CRLF | T012 の `.gitattributes` を確かめる |
 | `check.sh` の終了コード 2 | Java 21 か SDK がない | セットアップスクリプトの設定を確かめる |
 | ライセンス未同意で AGP が部品を取れない | `licenses/` がない | `setup-android-sdk.sh` を流し直す |
+| セットアップの警告「Android SDK を入れられませんでした」の後、Gradle が SDK のエラーで失敗する | SDK の導入が途中で止まった | root で `setup-android-sdk.sh` を流し直す。`cmdline-tools/latest が不完全です` と出たら、そのフォルダを消してから流し直す（消すのは人の承認を得てから） |
 | Maven Central が HTTP 429 | プロキシ経由の一時的な制限 | 数分おいて流し直す |
 | 初回がとても遅い | SDK・Gradle・Robolectric をセッションごとに取り直す | バックグラウンドで実行する |
 
@@ -227,7 +251,7 @@ fi
 | `scripts/setup-android-sdk.sh` | 追加 | 「`scripts/setup-android-sdk.sh` の仕様」のとおり。実行権限を付ける |
 | `docs/cloud-setup.md` | 追加 | クラウド環境の設定と SDK の入れ方 |
 | `docs/adr/T013_cloud-check.md` | 追加 | `check.sh` を別に作る判断・SDK の入れ方（案 A〜C）・部品を明示して入れる理由（AGP の自動ダウンロードはライセンス未同意で失敗する）・終了コード 2 の判断を残す |
-| `AGENTS.md` | 変更 | 「コマンド」の表を2列にする。読み替えの1行と、Linux の Java・SDK の1行を足す。「失敗したときの扱い」に終了コード 2 の例を足す |
+| `AGENTS.md` | 変更 | 「コマンド」の表を2列にする。読み替えの1行と、Linux の Java・SDK の1行を足す。「失敗したときの扱い」の「環境の問題」に、`check.sh` の終了コード 2 と、Maven Central の一時的な 429（数分おいて1回だけ流し直してよい。「最大3回」に数えない）の例を足す |
 | `CLAUDE.md` | 変更 | 「シェルは PowerShell が主」の行を PC とクラウドの2行に分ける |
 | `.claude/agents/test-writer.md` | 変更 | `tools` に `Bash` を足す。手順 4 に Linux のコマンドを足す |
 | `.claude/agents/implementer.md` | 変更 | 手順 2 に Linux のコマンドを1行足す |
@@ -246,20 +270,21 @@ fi
 | 項目 | 内容 | 理由 |
 |---|---|---|
 | Android SDK cmdline-tools の取得元と版 | `dl.google.com` の `commandlinetools-linux-16111833_latest.zip`。SHA-256 `0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8` を照合する | ビルドの道具を外から取って実行するため |
-| SDK の部品 | `build-tools;36.0.0`・`platforms;android-37.0` | AGP が必要とする部品を外から取るため |
+| SDK の部品 | `setup-android-sdk.sh` が `build-tools;36.0.0`・`platforms;android-37.0` を入れる。`platform-tools` は AGP が `gradlew check` の中で自動で入れる（ライセンスのファイルがあるため。版は AGP が決める。確かめたときは 37.0.3） | AGP が必要とする部品を外から取るため |
 | Android SDK のライセンス | `android sdk install` は、確認なしに `licenses/android-sdk-license` を作る。つまり Android SDK のライセンスに同意したことになる | 同意は人が行う。承認をもって同意とするか決めたい |
 | クラウド環境の設定 | セットアップスクリプトに3行を足す。ネットワークの許可は `dl.google.com` を足し済みで、これ以上足さない | 環境の設定は人だけが変える |
 | 担当の権限 | `test-writer` の `tools` に `Bash` を足す | 担当ができることが増えるため |
 
 ## リスク
 - T012 より先に入ると、`check.sh` が CRLF になり bash で動かない。T012 のマージを待つ
-- セットアップスクリプトの作業ディレクトリ（リポジトリの親）やリポジトリのフォルダ名が変わると、`MemoApp/` の相対パスが外れる。`if [ -d MemoApp ]` で囲むので失敗はしないが、SDK が入らず `check.sh` が終了コード 2 になる
+- セットアップスクリプトの作業ディレクトリ（リポジトリの親）やリポジトリのフォルダ名が変わると、`MemoApp/` の相対パスが外れる。`if [ -f MemoApp/scripts/setup-android-sdk.sh ]` で囲むので失敗はしないが、SDK が入らず `check.sh` が終了コード 2 になる
+- SDK の導入が途中で失敗しても、セットアップは続く。`/opt/android-sdk` だけができていると、`check.sh` は 2 にならず、Gradle が SDK のエラーで失敗する。`docs/cloud-setup.md` の「よくある失敗」に書く
 - コンテナが毎回作り直されるので、SDK・Gradle・Robolectric の取得で毎回時間がかかる。`check.sh` はバックグラウンドで実行する
 - Maven Central が一時的に 429 を返し、`check.sh` が失敗することがある。ビルドの失敗と見間違えないよう、扱いを書類に書く
-- AGP を上げると、必要な build-tools・platform の版が変わる。`setup-android-sdk.sh` を直し忘れると、AGP の自動ダウンロードに回り、ライセンス未同意で失敗する
+- AGP を上げると、必要な build-tools・platform の版が変わる。`setup-android-sdk.sh` を直し忘れても、ライセンスのファイルがあれば AGP が自動で入れるので、ビルドは通る見込み。ただし取得が毎回 `check.sh` の初回に混ざり、遅くなる。AGP を上げるタスクで部品の名前も直す
 - `/opt/android-sdk` は root でないと書けない。セットアップスクリプトは root で動くので入れられる。セッション中に手で入れ直すときも root が要る
 - 書類（AGENTS.md・CLAUDE.md・担当の指示）を変えるので、全担当の手順が変わる。PC での手順は変えない（`check.ps1` の行はそのまま残す）
-- T002 の計画が `check.sh` の行を直す前提になる。T002 の計画の「並行して作る `scripts/check.sh`」の記述と食い違わないよう、T002 の実装のときに見直す
+- T002 は、T013 の後に `check.sh` のコメントと AGENTS.md の `check.sh` の行を `-x lint -x ktlintCheck` に直す前提でいる。T013 で `check.sh` の先頭のコメントや AGENTS.md の表の形を計画から変えたときは、T002 の計画に伝える
 
 ## テスト方針
 - このタスクには spec.md の受け入れ条件（F番号）がない。このため、F番号付きのテストは書かない
@@ -272,14 +297,14 @@ fi
 | V-2 引数がそのまま渡る | `bash scripts/check.sh -x lint --dry-run` の出力に `lint` のタスクがなく、`test` のタスクがある | 手で実行（クラウド） |
 | V-3 Gradle の失敗の終了コードが返る | `bash scripts/check.sh 存在しないタスク名` の終了コードが 0 以外で、2 ではない（Gradle の終了コード） | 手で実行（クラウド） |
 | V-4 指定した `ANDROID_HOME` がないとき | `ANDROID_HOME=/nonexistent bash scripts/check.sh` で、メッセージが出て終了コード 2。Gradle が動かない | 手で実行（クラウド） |
-| V-5 SDK がどこにもないとき | `ANDROID_HOME`・`ANDROID_SDK_ROOT` を外し、`HOME` を空の一時ディレクトリにし、`/opt/android-sdk` がない状態（SDK を入れる前のセッション）で、メッセージが出て終了コード 2 | 手で実行（クラウド） |
-| V-6 Java の決め方 | `release` に `JAVA_VERSION="17"` と書いた偽の `JAVA_HOME` を渡しても、`PATH` の Java 21 に切り替わって動く。`java` のない `PATH` と偽の `JAVA_HOME` では、メッセージが出て終了コード 2 | 手で実行（クラウド） |
+| V-5 SDK がどこにもないとき | `/opt/android-sdk` を `mv` で一時的に退避する（例：`/opt/android-sdk.bak`）。`ANDROID_HOME`・`ANDROID_SDK_ROOT` を外し、`HOME` を空の一時ディレクトリにして実行し、メッセージが出て終了コード 2 になることを確かめる。確かめたら `mv` で必ず戻す（確認したいこと 13） | 手で実行（クラウド） |
+| V-6 Java の決め方 | (1) `release` に `JAVA_VERSION="17"` と書いた偽の `JAVA_HOME` を渡しても、`PATH` の Java 21（候補 2）に切り替わって動く。(2) 偽の `JAVA_HOME` と `java` のない `PATH` でも、候補 3 で `/usr/lib/jvm` の Java 21 に切り替わって動く。(3) CRLF で `JAVA_VERSION="21"` と書いた偽の `JAVA_HOME` は 21 と判定される。(4) Java が1つもないときのメッセージと終了コード 2 は、実行では作りにくい（`/usr/lib/jvm` で見つかる。`/bin` が `/usr/bin` へのリンクの環境もある）ので、コードを読んで確かめる | 手で実行（クラウド）とコードの確認 |
 | V-7 別のディレクトリから実行できる | `/tmp` などから `bash <リポジトリ>/scripts/check.sh --dry-run` が動く | 手で実行（クラウド） |
-| V-8 SDK の入れ方が再現できる | 新しいクラウドセッションで、人が手を加えずにセットアップスクリプト（案 C）だけで SDK が入り、`licenses/android-sdk-license` ができ、V-1 が通る。`setup-android-sdk.sh` を2回実行しても、2回目は取得と部品の導入を飛ばす | 手で実行（クラウド。新しいセッションは進行役か人が開く） |
-| V-12 SHA-256 の照合が効く | スクリプトの SHA-256 を一時的に1文字変えて空の `ANDROID_HOME` に向けて実行すると、0 以外で止まり、`cmdline-tools/latest` ができない。確かめたら戻し、コミットしない | 手で実行（クラウド） |
-| V-9 改行コードと実行権限 | `git ls-files --eol scripts/*.sh` が `i/lf`、`git ls-files -s scripts/*.sh` が `100755` | 手で実行 |
+| V-8 SDK の入れ方が再現できる | 新しいクラウドセッションで、人が手を加えずにセットアップスクリプト（案 C）だけで SDK が入り、`licenses/android-sdk-license` ができ、V-1 が通る。`setup-android-sdk.sh` を2回実行しても、2回目は取得と部品の導入を飛ばす | 手で実行（クラウド。新しいセッションは進行役か人が開く）。セッションが clone するブランチに `setup-android-sdk.sh` がないと動かないので、マージの後でないと確かめられないことがある。そのときは、作業ブランチで `setup-android-sdk.sh` を手で（root で）実行して確かめ、新しいセッションでの確認はマージの後に人か進行役が行う |
+| V-9 改行コードと実行権限 | `git ls-files --eol scripts/*.sh` が `i/lf w/lf`、`git ls-files -s scripts/*.sh` が `100755` | 手で実行 |
 | V-10 PC の手順が変わらない | PC で `scripts\check.ps1` が今までどおり通る（`check.ps1` は変えていない） | 手で実行（PC。人） |
 | V-11 個人情報を書いていない | 追加・変更したファイルに、個人名の入ったパス（`/home/<名前>`・`C:\Users\<名前>`）やメールアドレスがない | 手で実行（`git diff` を目で見る） |
+| V-12 SHA-256 の照合が効く | スクリプトの SHA-256 を一時的に1文字変えて空の `ANDROID_HOME` に向けて実行すると、0 以外で止まり、`cmdline-tools/latest` ができない。確かめたら戻し、コミットしない | 手で実行（クラウド） |
 
 - テスト担当の手順（新しいテストが失敗することを確かめる）は、このタスクでは当てはまらない（確認したいこと 7）
 - `shellcheck` は入っていないので使わない。入れるのは道具の追加になるため、このタスクでは行わない
@@ -287,7 +312,7 @@ fi
 ## 確認したいこと
 1. 解決済み：cmdline-tools は `commandlinetools-linux-16111833_latest.zip`。SHA-256 は `0877a1d0…18cfa8`（全体は「`setup-android-sdk.sh` の仕様」）
 2. 解決済み：AGP の自動ダウンロードはライセンス未同意で失敗した。このため `android sdk install` で `build-tools;36.0.0`・`platforms;android-37.0` を明示して入れる
-3. 解決済み：セットアップスクリプトは clone の後に root で動く。案 C が成り立つ。作業ディレクトリはリポジトリの親なので、`if [ -d MemoApp ]` で囲んで呼ぶ
+3. 解決済み：セットアップスクリプトは clone の後に root で動く。案 C が成り立つ。作業ディレクトリはリポジトリの親なので、`if [ -f MemoApp/scripts/setup-android-sdk.sh ]` で囲んで呼ぶ
 4. 解決済み：ネットワークの許可は `dl.google.com` だけで足りる。Maven Central の一時的な 429 は、環境の問題として扱いを書類に書く
 5. TODO（要確認）`scripts/setup-android-sdk.sh` を、AI がクラウドのコンテナで承認なしに実行してよいか。コンテナは使い捨てだが、外から道具を取って実行する操作なので、`docs/security.md` での扱いを決めたい
 6. TODO（要確認）この計画は `AGENTS.md`・`CLAUDE.md`・`.claude/agents/test-writer.md`（`tools` に `Bash` を足す）・`.claude/agents/implementer.md`・`docs/security.md` を変える。実装担当がこれらを変えてよいか
@@ -297,3 +322,5 @@ fi
 10. TODO（要確認）T012 のマージを待ってから T013 の作業ブランチを作る、という順番でよいか
 11. TODO（要確認）`android sdk install` は確認なしにライセンスのファイルを作る。この計画の承認をもって、Android SDK のライセンスへの同意としてよいか
 12. TODO（要確認）Maven Central の 429 のとき、AI が数分おいて1回だけ流し直してよいか（「最大3回」の回数に数えない）
+13. TODO（要確認）V-5 で、実装担当がクラウドのコンテナの `/opt/android-sdk` を `mv` で一時的に退避し、確かめた後に戻してよいか。git の外のフォルダを動かす操作で、戻し忘れるとそのセッションでビルドできなくなる（次のセッションでは作り直される）
+14. TODO（要確認）セットアップスクリプトで SDK の導入が失敗したとき、止めずに警告を出して続ける、としてよいか（止めるとセッションが始まらない）
