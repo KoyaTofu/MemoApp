@@ -134,7 +134,7 @@ T013 の `scripts/check.sh` は、CRLF の作業ツリーで動く。次の点�
 | 場面 | 気をつけること |
 |---|---|
 | CRLF のテキスト（`*.properties`・`*.toml` など）をシェルで読む | 値の末尾に `\r` が付く。`tr -d '\r'` などで取ってから使う |
-| `grep 'xxx$'` で行末を探す | `$` の前に `\r` があるので当たらない。`grep 'xxx\r\?$'` のように `\r` を許す |
+| `grep 'xxx$'` で行末を探す | `$` の前に `\r` があるので当たらない。`grep -P 'xxx\r?$'` のように `\r` を許す（GNU grep の基本正規表現では `\r` が CR にならないため、`-P` を使う） |
 | `scripts/check.sh` 自体 | `*.sh` は `eol=lf` で LF になる。実行権限は `git update-index --chmod=+x` で付ける |
 
 ## テスト方針
@@ -150,10 +150,10 @@ T013 の `scripts/check.sh` は、CRLF の作業ツリーで動く。次の点�
 | V-3 `gradlew` に実行権限がある | `git ls-files -s gradlew` の先頭が `100755` | 手で実行 |
 | V-4 BOM が `*.ps1` にだけある | Bash：`head -c 3 scripts/check.ps1 \| od -An -tx1` が `ef bb bf`。`git ls-files \| xargs file \| grep -i bom` に出るのが `scripts/check.ps1` だけ（PowerShell なら `[IO.File]::ReadAllBytes("<絶対パス>")[0..2]` が `239 187 191`） | 手で実行 |
 | V-5 Windows PowerShell 5.1 が `check.ps1` の日本語を正しく読む | PowerShell から実行する（Git Bash からは実行しない）。カレントディレクトリをリポジトリの直下にして、`powershell -NoProfile -ExecutionPolicy Bypass -Command "(Get-Command .\scripts\check.ps1).ScriptBlock.ToString() -match 'Java 21 が見つかりません'"` が `True`。BOM を足す前に同じコマンドが `False` になることも確かめ、報告に書く（`False` になるのは、システムロケールが日本語（CP932）である前提） | 手で実行 |
-| V-6 ビルドとテストが通る。CRLF のソースの `"""…"""` が LF で読まれる | `scripts\check.ps1` が通る（既存の `MainActivityTest` も通る）。あわせて、作業ツリーが CRLF の状態で、一時的なテスト（`"""a⏎b""" == "a\nb"` を確かめるもの。`⏎` はソース上の改行）を足して流す。確かめたら一時的なテストを戻し、コミットしない。結果（通ったか）を報告に書く | 手で実行（ビルドの確認） |
+| V-6 ビルドとテストが通る。CRLF のソースの `"""…"""` が LF で読まれる | `scripts\check.ps1` が通る（既存の `MainActivityTest` も通る）。あわせて、一時的なテスト（`"""a⏎b""" == "a\nb"` を確かめるもの。`⏎` はソース上の改行）を足して流す。流す前に、テストのファイル自体が CRLF であることを確かめる（Bash：`file <ファイル>` が `with CRLF line terminators` を出す。AI の編集ツールは LF で書くことがあるため）。V-2 の clone の中で行ってもよい。確かめたら一時的なテストを戻し、コミットしない。結果（通ったか）を報告に書く | 手で実行（ビルドの確認） |
 | V-7 中身が改行・BOM・権限・末尾の改行のほかは変わっていない | 2つ目のコミットについて、`git show --stat --summary HEAD` のファイルが「変更するファイル」の表の範囲に収まり、`gradlew` に `mode change 100644 => 100755` が出る。`git diff HEAD~1 HEAD --ignore-cr-at-eol -- docs/spec.md gradlew.bat` が空 | 手で実行 |
 | V-8 Linux で `gradlew` が動く | V-2 の clone（Linux かクラウドで行うとき）で `./gradlew --version` が動く。Windows だけで作業するときは、T013 で確かめる旨を報告に書く | 手で実行 |
-| V-9 Claude Code が CRLF の書類を読める | V-2 の clone か、マージの後の作業ツリーで Claude Code を起動する。`/agents` に planner・reviewer・test-writer・implementer の4つが出る。`/memory` などで `CLAUDE.md` から `AGENTS.md` が読み込まれている。Linux（クラウド）でも確かめられたら、それも報告に書く | 手で実行 |
+| V-9 Claude Code が CRLF の書類を読める | V-2 の clone の中で Claude Code を起動して確かめる（今の Windows の作業ツリーは LF のままのことがあり、確かめにならないため）。起動する前に、`git ls-files --eol -- CLAUDE.md AGENTS.md .claude/agents` がすべて `w/crlf` であることを確かめる。`/agents` に planner・reviewer・test-writer・implementer の4つが出る。`AGENTS.md` が読み込まれたかは、`/context` で見るか、新しいセッションで `AGENTS.md` にしか書いていないこと（例：T番号の桁数）を聞いて確かめる。Linux（クラウド）でも確かめられたら、それも報告に書く | 手で実行 |
 
 - テスト担当の手順（新しいテストが失敗することを確かめる）は、このタスクでは当てはまらない。確認したいこと 3 を参照
 - 自動テストで確かめられないもの（人が行う。任意）
@@ -170,4 +170,4 @@ T013 の `scripts/check.sh` は、CRLF の作業ツリーで動く。次の点�
    - T002 の V-1（既存のコードで `check.ps1` が通る）で、CRLF の `.kt` が違反にならないこと
    - `ktlintFormat` の後に、`git ls-files --eol -- '*.kt' '*.kts'` で `w/crlf` のままであること（`eol=crlf` があると `git diff` は改行の違いを見ないため、`git diff` では確かめられない）
 7. Kotlin のコンパイラが、CRLF のソースの `"""…"""` の中の改行を LF として読むか。このタスクの V-6 で確かめる。TODO（要確認）`\r\n` として読まれた場合、T003 で複数行の本文をテストするときに `"""…"""` を使わず `"1行目\n2行目"` と書く、という決まりを T003 の計画で決めたい
-8. V-2 の一時の clone は、リポジトリの外の一時フォルダに作る。場所は `%TEMP%\...` の形で報告と PR に書き、削除は人に任せる（レビューで了承済み）
+8. V-2 の一時の clone は、リポジトリの外の一時フォルダに作る。場所は `%TEMP%\...` の形で報告と PR に書き、削除は人に任せる（削除は人が行うため、AI の操作としての承認は不要の見込み）
