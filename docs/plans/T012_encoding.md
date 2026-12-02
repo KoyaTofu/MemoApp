@@ -54,7 +54,8 @@
 | `[*.{kt,kts}]` | `indent_style = space`、`indent_size = 4` | Kotlin の標準。T002 の ktlint（`android_studio`）とも合う |
 | `[*.xml]` | `indent_style = space`、`indent_size = 4` | 今の `themes.xml` などに合わせる |
 | `[*.ps1]` | `charset = utf-8-bom`、`indent_style = space`、`indent_size = 4` | Windows PowerShell 5.1 が UTF-8 として読むため |
-| `[{gradlew,*.sh}]` | `end_of_line = lf` | `.gitattributes` と合わせる |
+| `[/gradlew]` | `end_of_line = lf` | `.gitattributes` の `/gradlew` と範囲をそろえる（先頭の `/` で、直下の `gradlew` だけにする） |
+| `[*.sh]` | `end_of_line = lf` | `.gitattributes` の `*.sh` と合わせる |
 | `[*.{bat,cmd}]` | `end_of_line = crlf` | `[*]` と同じだが、明示する |
 | `[*.md]` | 特に足さない（`[*]` のまま。行末の空白は消す） | 下の「Markdown の行末の空白」を参照 |
 
@@ -76,11 +77,12 @@
 
 1. 1つ目のコミット：`.gitattributes`・`.editorconfig`・ADR・AGENTS.md の追記を足す
 2. 2つ目のコミット：既存のファイルをそろえる
+   - 先に `git status` が空であることを確かめる。`--renormalize .` は、関係ない変更や、Linux で付いた実行権限の変更も一緒に index に入れてしまうため。空でなければ止めて報告する
    - `git add --renormalize .` で index の改行を LF にそろえる（変わるのは `docs/spec.md` と `gradlew.bat` の見込み）
    - `git update-index --chmod=+x gradlew` で実行権限を付ける
    - `scripts/check.ps1` を BOM 付きの UTF-8 に保存し直す。中身は変えない
      - 例：`[IO.File]::WriteAllText($path, [IO.File]::ReadAllText($path), [Text.UTF8Encoding]::new($true))`（`$path` は絶対パス）
-   - 末尾に改行がないファイルがあれば、改行を足す
+   - 末尾に改行がないファイルがあれば、改行を足す（今はない見込み。レビュー担当の再現でも見つかっていない）
 3. 作業ツリーの改行は、`--renormalize` では変わらない（index だけが変わる）
    - 確かめは、一時フォルダに作業ブランチを clone して行う（「テスト方針」の V-2）
    - 今の作業ツリーを CRLF にそろえ直すかどうかは、確認したいこと 4 で決める
@@ -118,27 +120,40 @@
 - **作業ツリーが混ざる**：`--renormalize` は index だけを変える。既存の作業ツリーには LF のファイルが残る。index は正しいので動きには影響しないが、`git ls-files --eol` の `w/` の欄がそろわない（確認したいこと 4）
 - **AI の編集ツールの改行**：AI が新しいファイルを LF で書くことがある。index では LF に直るので害はないが、作業ツリーでは混ざる
 - **BOM が消える**：AI の編集ツールや一部の編集ソフトは、保存のときに BOM を消すことがある。消えると再び文字化けする。AGENTS.md に「`*.ps1` を書き換えたら BOM を確かめる」と書いて防ぐ
-- **Kotlin の複数行の文字列**：作業ツリーの `.kt` が CRLF になる。`"""…"""` の中の改行が `\r\n` として読まれると、テストの期待値（例：T003 の見出しの取り出し）がずれるおそれがある。Kotlin のコンパイラは読み込みのときに改行を LF にそろえる見込みだが、確かめていない（確認したいこと 7）
+- **Kotlin の複数行の文字列**：作業ツリーの `.kt` が CRLF になる。`"""…"""` の中の改行が `\r\n` として読まれると、テストの期待値（例：T003 の見出しの取り出し）がずれるおそれがある。Kotlin のコンパイラは読み込みのときに改行を LF にそろえる見込みだが、確かめていない。このタスクの V-6 で確かめる（確認したいこと 7）
 - **ktlint と CRLF**：T002 の ktlint が CRLF の `.kt` を違反として扱うと、`check` が落ちる（確認したいこと 6）
 - **ビルドへの影響**：`*.kts`・`*.properties`・`*.xml` が CRLF になる。Gradle と aapt は CRLF を読めるので、影響はない見込み。V-6 で確かめる
-- **Linux での `gradlew`**：実行権限と LF がそろわないと、クラウドで `./gradlew` が動かない。V-3・V-7 で確かめる
+- **Linux での `gradlew`**：実行権限と LF がそろわないと、クラウドで `./gradlew` が動かない。V-3・V-8 で確かめる
+- **Claude Code が CRLF の書類を読む**：Linux（クラウド）でも、`CLAUDE.md`（`@AGENTS.md` の取り込み）と `.claude/agents/*.md` が CRLF になる。`.claude/agents/*.md` の先頭の YAML（`name`・`tools` など）を CRLF で読めないと、サブエージェントが一覧に出ない。V-9 で確かめる
+- **`git add` の警告**：Linux などで LF のファイルを `git add` すると「LF will be replaced by CRLF」と出る。作業ツリーを次に書き出すときの予告で、index は LF のままなので害はない
+- **シェルでの読み込み**：作業ツリーのテキストが CRLF になるので、シェルで読むと行末に `\r` が残る。下の「T013 への引き継ぎ」を参照
+
+### T013 への引き継ぎ
+T013 の `scripts/check.sh` は、CRLF の作業ツリーで動く。次の点に気をつける。
+
+| 場面 | 気をつけること |
+|---|---|
+| CRLF のテキスト（`*.properties`・`*.toml` など）をシェルで読む | 値の末尾に `\r` が付く。`tr -d '\r'` などで取ってから使う |
+| `grep 'xxx$'` で行末を探す | `$` の前に `\r` があるので当たらない。`grep 'xxx\r\?$'` のように `\r` を許す |
+| `scripts/check.sh` 自体 | `*.sh` は `eol=lf` で LF になる。実行権限は `git update-index --chmod=+x` で付ける |
 
 ## テスト方針
 - このタスクには spec.md の受け入れ条件（F番号）がない。このため、F番号付きのテストは書かない
-- 代わりに、次の確認項目（V-1〜V-8）で確かめる。確かめ方は「コマンドを実行し、結果を報告に書く」
+- 代わりに、次の確認項目（V-1〜V-9）で確かめる。確かめ方は「コマンドを実行し、結果を報告に書く」
 - コマンドは Bash（Git Bash か Linux）と PowerShell のどちらで実行するかを書き分けた
 
 | 受け入れ条件 | テスト（クラス名・テスト名） | 種類（単体/Robolectric UI） |
 |---|---|---|
 | 該当なし（F番号なし） | — | — |
-| V-1 index の改行が LF にそろっている | `git ls-files --eol` で、テキストのファイルがすべて `i/lf` になっている。`gradle/wrapper/gradle-wrapper.jar` は `i/-text`・`attr/binary`（`-text -diff`）になっている。`i/crlf`・`i/mixed` が1つもない | 手で実行 |
-| V-2 作業ツリーの改行が方針どおり | 一時フォルダ（リポジトリの外）に作業ブランチを `git clone` し、その中で `git ls-files --eol` を見る。`gradlew`・`*.sh` は `w/lf`、そのほかのテキストは `w/crlf` になっている。clone した直後に `git status` が「変更なし」 | 手で実行 |
+| V-1 index の改行が LF にそろっている | `git ls-files --eol` で、テキストのファイルがすべて `i/lf` になっている。`gradle/wrapper/gradle-wrapper.jar` は `i/-text w/-text attr/-text` になっている（`--eol` の `attr/` の欄は `text`・`eol` の属性だけを出すため、`binary` とは出ない）。`i/crlf`・`i/mixed` が1つもない | 手で実行 |
+| V-2 作業ツリーの改行が方針どおり | 一時フォルダ（リポジトリの外）に作業ブランチを `git clone` し、その中で `git ls-files --eol` を見る。`gradlew`・`*.sh` は `w/lf`、そのほかのテキストは `w/crlf` になっている。clone した直後に `git status` が「変更なし」。clone の場所は、報告と PR に `%TEMP%\...` の形で書く（ユーザー名の入ったパスを出さない）。確かめた後の削除は人に任せる | 手で実行 |
 | V-3 `gradlew` に実行権限がある | `git ls-files -s gradlew` の先頭が `100755` | 手で実行 |
 | V-4 BOM が `*.ps1` にだけある | Bash：`head -c 3 scripts/check.ps1 \| od -An -tx1` が `ef bb bf`。`git ls-files \| xargs file \| grep -i bom` に出るのが `scripts/check.ps1` だけ（PowerShell なら `[IO.File]::ReadAllBytes("<絶対パス>")[0..2]` が `239 187 191`） | 手で実行 |
-| V-5 Windows PowerShell 5.1 が `check.ps1` の日本語を正しく読む | PowerShell：`powershell -NoProfile -Command "(Get-Command .\scripts\check.ps1).ScriptBlock.ToString() -match 'Java 21 が見つかりません'"` が `True`。BOM を足す前に同じコマンドが `False` になることも確かめ、報告に書く | 手で実行 |
-| V-6 ビルドとテストが通る | `scripts\check.ps1` が通る（既存の `MainActivityTest` も通る） | 手で実行（ビルドの確認） |
-| V-7 中身が改行・BOM・権限・末尾の改行のほかは変わっていない | 2つ目のコミットについて、`git show --stat` のファイルが「変更するファイル」の表の範囲に収まる。`git diff HEAD~1 --ignore-cr-at-eol -- docs/spec.md gradlew.bat` が空 | 手で実行 |
+| V-5 Windows PowerShell 5.1 が `check.ps1` の日本語を正しく読む | PowerShell から実行する（Git Bash からは実行しない）。カレントディレクトリをリポジトリの直下にして、`powershell -NoProfile -ExecutionPolicy Bypass -Command "(Get-Command .\scripts\check.ps1).ScriptBlock.ToString() -match 'Java 21 が見つかりません'"` が `True`。BOM を足す前に同じコマンドが `False` になることも確かめ、報告に書く（`False` になるのは、システムロケールが日本語（CP932）である前提） | 手で実行 |
+| V-6 ビルドとテストが通る。CRLF のソースの `"""…"""` が LF で読まれる | `scripts\check.ps1` が通る（既存の `MainActivityTest` も通る）。あわせて、作業ツリーが CRLF の状態で、一時的なテスト（`"""a⏎b""" == "a\nb"` を確かめるもの。`⏎` はソース上の改行）を足して流す。確かめたら一時的なテストを戻し、コミットしない。結果（通ったか）を報告に書く | 手で実行（ビルドの確認） |
+| V-7 中身が改行・BOM・権限・末尾の改行のほかは変わっていない | 2つ目のコミットについて、`git show --stat --summary HEAD` のファイルが「変更するファイル」の表の範囲に収まり、`gradlew` に `mode change 100644 => 100755` が出る。`git diff HEAD~1 HEAD --ignore-cr-at-eol -- docs/spec.md gradlew.bat` が空 | 手で実行 |
 | V-8 Linux で `gradlew` が動く | V-2 の clone（Linux かクラウドで行うとき）で `./gradlew --version` が動く。Windows だけで作業するときは、T013 で確かめる旨を報告に書く | 手で実行 |
+| V-9 Claude Code が CRLF の書類を読める | V-2 の clone か、マージの後の作業ツリーで Claude Code を起動する。`/agents` に planner・reviewer・test-writer・implementer の4つが出る。`/memory` などで `CLAUDE.md` から `AGENTS.md` が読み込まれている。Linux（クラウド）でも確かめられたら、それも報告に書く | 手で実行 |
 
 - テスト担当の手順（新しいテストが失敗することを確かめる）は、このタスクでは当てはまらない。確認したいこと 3 を参照
 - 自動テストで確かめられないもの（人が行う。任意）
@@ -148,9 +163,11 @@
 ## 確認したいこと
 1. TODO（要確認）作業ツリーの改行を、Linux（クラウド）でも CRLF にしてよいか。`* text=auto eol=crlf` は環境によらず CRLF にする。クラウドで LF にしたいなら、`eol` を書かずに `core.autocrlf` に任せる案になる（その場合、Windows の CRLF は PC の設定しだいになる）
 2. TODO（要確認）Markdown の行末の空白を消す設定（案 A）でよいか
-3. TODO（要確認）このタスクではテスト担当の手順を飛ばし、実装担当が V-1〜V-8 を確かめる形でよいか（T002 と同じ扱い）
+3. TODO（要確認）このタスクではテスト担当の手順を飛ばし、実装担当が V-1〜V-9 を確かめる形でよいか（T002 と同じ扱い）
 4. TODO（要確認）今の作業ツリー（Windows の PC）を CRLF にそろえ直すか。そろえ直すには、すべてコミットした後に `git rm -r --cached -q .` と `git reset --hard` を実行する。作業ツリーを上書きする操作なので、行うなら人が行うか、人の承認を得て行いたい。行わなくても index は正しく、ファイルを触ったときや clone し直したときに CRLF になる
 5. TODO（要確認）AGENTS.md の「コーディング規約」に、文字コード・改行・BOM の1行を足してよいか（実装担当が変える）
-6. TODO（要確認）ktlint が `end_of_line = crlf` と整合するか。計画担当の理解では、ktlint は検査（`ktlintCheck`）で改行の種類を違反にしない。整形（`ktlintFormat`）では `.editorconfig` の `end_of_line` を見て改行を決める。ただし版で違うかもしれず、確かめていない。T002 の V-1（既存のコードで `check.ps1` が通る）と、`ktlintFormat` の後に `git diff` が空になることを、T002 の確認項目に足したい（T002 の計画の直しの案）
-7. TODO（要確認）Kotlin のコンパイラが、CRLF のソースの `"""…"""` の中の改行を LF として読むか。T003 で複数行の本文をテストするとき、`"""…"""` を使わずに `"1行目\n2行目"` と書く、という決まりにするかを T003 の計画で決めたい
-8. TODO（要確認）V-2 の一時の clone は、リポジトリの外の一時フォルダに作る。確かめた後のフォルダの削除は、`docs/security.md` の「ファイル・フォルダの削除」に当たるか。当たるなら、削除は人に任せて報告に場所を書く
+6. TODO（要確認）ktlint が `end_of_line = crlf` と整合するか。計画担当の理解では、ktlint は検査（`ktlintCheck`）で改行の種類を違反にしない。整形（`ktlintFormat`）では `.editorconfig` の `end_of_line` を見て改行を決める。ただし版で違うかもしれず、確かめていない。T002 の確認項目に次を足したい（T002 の計画の直しの案）
+   - T002 の V-1（既存のコードで `check.ps1` が通る）で、CRLF の `.kt` が違反にならないこと
+   - `ktlintFormat` の後に、`git ls-files --eol -- '*.kt' '*.kts'` で `w/crlf` のままであること（`eol=crlf` があると `git diff` は改行の違いを見ないため、`git diff` では確かめられない）
+7. Kotlin のコンパイラが、CRLF のソースの `"""…"""` の中の改行を LF として読むか。このタスクの V-6 で確かめる。TODO（要確認）`\r\n` として読まれた場合、T003 で複数行の本文をテストするときに `"""…"""` を使わず `"1行目\n2行目"` と書く、という決まりを T003 の計画で決めたい
+8. V-2 の一時の clone は、リポジトリの外の一時フォルダに作る。場所は `%TEMP%\...` の形で報告と PR に書き、削除は人に任せる（レビューで了承済み）
