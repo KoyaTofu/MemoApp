@@ -167,8 +167,8 @@
 - 自動テストで確かめられないもの：Android Studio で開き、Gradle の同期が通ることを開発者が確かめる（任意）
 
 ## 確認したいこと
-1. TODO（要確認）書式を `android_studio` にしてよいか（代わりは `ktlint_official`）
-2. TODO（要確認）このタスクではテスト担当の手順を飛ばし、実装担当が V-1〜V-9 を確かめる形でよいか（T012・T013 と同じ扱い）
-3. TODO（要確認）`-x lint` の扱いを案 1（コマンドを `-x lint -x ktlintCheck` に変える）にしてよいか。tasks.md の T002 には「説明が変わらないか確かめる」とある。案 1 は説明をそのままにしてコマンドを変える。案 2 はコマンドをそのままにして説明を変える
-4. TODO（要確認）この計画は `AGENTS.md`・`.claude/agents/test-writer.md`・`scripts/check.ps1` と `scripts/check.sh` のコメント・（必要なら）`docs/cloud-setup.md` を変える。実装担当がこれらを変えてよいか
-5. TODO（要確認）ルートの `build.gradle.kts` にも ktlint を適用し、ルートの `.kts` を検査対象に入れてよいか。今のルートには `check` がないため、`base` プラグイン（Gradle 組み込み）を必ず足す
+1. 決定：書式は `android_studio` にする
+2. 決定：テスト担当の手順を飛ばし、実装担当が V-1〜V-9 を確かめる（T012・T013 と同じ扱い）
+3. 決定：案 1 にする。コマンドを `-x lint -x ktlintCheck` に変え、説明「単体テストだけ」はそのまま残す
+4. 決定：実装担当は `AGENTS.md`・`.claude/agents/test-writer.md`・`scripts/check.ps1` と `scripts/check.sh` のコメント・（必要なら）`docs/cloud-setup.md` を変えてよい
+5. 決定：ルートの `build.gradle.kts` にも ktlint を適用し、ルートの `.kts` を検査対象に入れる。今のルートには `check` がないため、`base` プラグイン（Gradle 組み込み）を足す

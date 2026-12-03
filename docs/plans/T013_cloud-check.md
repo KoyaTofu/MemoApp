@@ -317,13 +317,13 @@ fi
 2. 解決済み：AGP の自動ダウンロードはライセンス未同意で失敗した。このため `android sdk install` で `build-tools;36.0.0`・`platforms;android-37.0` を明示して入れる
 3. 解決済み：セットアップスクリプトは clone の後に root で動く。案 C が成り立つ。作業ディレクトリはリポジトリの親なので、`if [ -f MemoApp/scripts/setup-android-sdk.sh ]` で囲んで呼ぶ
 4. 解決済み：ネットワークの許可は `dl.google.com` だけで足りる。Maven Central の一時的な 429 は、環境の問題として扱いを書類に書く
-5. TODO（要確認）`scripts/setup-android-sdk.sh` を、AI がクラウドのコンテナで承認なしに実行してよいか。コンテナは使い捨てだが、外から道具を取って実行する操作なので、`docs/security.md` での扱いを決めたい
-6. TODO（要確認）この計画は `AGENTS.md`・`CLAUDE.md`・`.claude/agents/test-writer.md`（`tools` に `Bash` を足す）・`.claude/agents/implementer.md`・`docs/security.md` を変える。実装担当がこれらを変えてよいか
-7. TODO（要確認）このタスクではテスト担当の手順を飛ばし、実装担当が V-1〜V-12 を確かめる形でよいか（T002 の計画と同じ扱い）
-8. TODO（要確認）環境の問題の終了コードを `check.sh` は 2 にする。`check.ps1` は 1（`throw`）のまま残してよいか。そろえるなら別のタスクにしたい
-9. TODO（要確認）`ANDROID_HOME` の候補に Linux 版 Android Studio の既定（`$HOME/Android/Sdk`）を入れてよいか。手元に Linux の PC がなければ外してもよい
-10. TODO（要確認）T012 のマージを待ってから T013 の作業ブランチを作る、という順番でよいか
-11. TODO（要確認）`android sdk install` は確認なしにライセンスのファイルを作る。この計画の承認をもって、Android SDK のライセンスへの同意としてよいか
-12. TODO（要確認）Maven Central の 429 のとき、AI が数分おいて1回だけ流し直してよいか（「最大3回」の回数に数えない）
-13. TODO（要確認）V-5 で、実装担当がクラウドのコンテナの `/opt/android-sdk` を `mv` で一時的に退避し、確かめた後に戻してよいか。git の外のフォルダを動かす操作で、戻し忘れるとそのセッションでビルドできなくなる（次のセッションでは作り直される）
-14. TODO（要確認）セットアップスクリプトで SDK の導入が失敗したとき、止めずに警告を出して続ける、としてよいか（止めるとセッションが始まらない）
+5. 決定：`scripts/setup-android-sdk.sh` は、AI がクラウドのコンテナで承認なしに実行してよい（`docs/security.md` にこの扱いを書く）
+6. 決定：実装担当は `AGENTS.md`・`CLAUDE.md`・`.claude/agents/test-writer.md`（`tools` に `Bash` を足す）・`.claude/agents/implementer.md`・`docs/security.md` を変えてよい
+7. 決定：テスト担当の手順を飛ばし、実装担当が V-1〜V-12 を確かめる（T002 の計画と同じ扱い）
+8. 決定：環境の問題の終了コードは、`check.sh` が 2、`check.ps1` が 1（`throw`）のままでよい。そろえるなら別のタスクにする
+9. 決定：`ANDROID_HOME` の候補に Linux 版 Android Studio の既定（`$HOME/Android/Sdk`）を入れる
+10. 決定：T012 のマージの後に、T013 の作業ブランチを作って着手する
+11. 決定：この計画の承認を、Android SDK のライセンスへの同意とする（`android sdk install` は確認なしにライセンスのファイルを作る）
+12. 決定：Maven Central の 429 のときは、AI が数分おいて1回だけ流し直してよい（「最大3回」の回数に数えない）
+13. 決定：V-5 で、実装担当がクラウドのコンテナの `/opt/android-sdk` を `mv` で一時的に退避し、確かめたらすぐ戻してよい
+14. 決定：セットアップスクリプトで SDK の導入が失敗しても、止めずに警告を出して続ける（止めるとセッションが始まらないため）
