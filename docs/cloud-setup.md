@@ -30,7 +30,7 @@ fi
 
 - セットアップスクリプトは、リポジトリの clone の後、Claude が始まる前に root で動く
 - 作業ディレクトリはリポジトリの親で、リポジトリは相対パス `MemoApp/` にある
-- `if [ -f ... ]` で囲むのは、スクリプトがないブランチやセッションで失敗しないため
+- `if [ -f ... ]` で囲むのは、スクリプトがないブランチやセッションで失敗しないようにするため
 - SDK の導入が失敗しても、セットアップは止めない（止めるとセッションが始まらないため）。失敗は警告と `check.sh` の結果で分かる
 - `ANDROID_HOME` は渡さない。`setup-android-sdk.sh` の既定と `check.sh` の候補が、どちらも `/opt/android-sdk` でそろう
 
@@ -45,6 +45,13 @@ fi
 - `platform-tools` は入れない。AGP が `gradlew check` の中で自動で入れる（ライセンスのファイルがあるため）
 - 何度実行してもよい。入っているものは飛ばす
 - Android CLI の利用状況のデータは送らない（`--no-metrics` を付ける）
+
+### `android` の本体
+- zip の `cmdline-tools/latest/bin/android` は約5MBの起動役である
+- 起動のたびに `https://dl.google.com/android/cli/latest/android-cli`（約79MB）を `~/.android/bin/android-cli` に取得して実行する
+- 本体はハッシュで照合しておらず、版も「latest」で変わる（2026-12-03 は起動役 1.0.15498356、本体 1.1.16919734）
+- `~/.android/` の下に `analytics.settings`・`cli/tos_displayed`・`cli/last_update_check` もできる
+- この扱いは開発者が受け入れた（2026-12-03。理由は ADR の「結果」）
 
 ### ライセンス
 - `android sdk install` で入れると、`licenses/android-sdk-license` ができる

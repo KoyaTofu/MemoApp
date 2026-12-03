@@ -51,8 +51,14 @@ SDK をセッションごとに入れる方法は、次の3つを比べた。
 - 我慢すること
   - セッションごとに SDK・Gradle・Robolectric を取り直すので、最初の `check.sh` が遅い
   - クラウド環境の設定（セットアップスクリプト・ネットワークの許可）は、開発者が手で行う
+  - `android` の本体は、ハッシュで照合していない最新版を取得して実行する（2026-12-03 開発者が受け入れ）
+    - zip の `cmdline-tools/latest/bin/android` は約5MBの起動役である
+    - 起動のたびに `https://dl.google.com/android/cli/latest/android-cli`（約79MB）を `~/.android/bin/android-cli` に取得して実行する
+    - 本体はハッシュで照合しておらず、版も「latest」で変わる（今回は起動役 1.0.15498356、本体 1.1.16919734）
+    - `~/.android/` の下に `analytics.settings`・`cli/tos_displayed`・`cli/last_update_check` もできる
 - 今後気をつけること
   - AGP を上げて build-tools・platform の版が変わったら、`setup-android-sdk.sh` の `SDK_PACKAGES` と `docs/cloud-setup.md` を直す
   - 直し忘れても、ライセンスのファイルがあれば AGP が自動で入れるので、ビルドは通る見込み。ただし `check.sh` の初回が遅くなる
   - Maven Central はプロキシ経由で一時的に 429 を返すことがある。環境の問題として扱う
   - Android CLI は既定で利用状況のデータを送る。`setup-android-sdk.sh` では `--no-metrics` を付けて送らない
+  - `--no-metrics` は `android --help` に出ない隠しオプションである。なくなったら外す
