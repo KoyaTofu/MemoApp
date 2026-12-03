@@ -243,7 +243,7 @@
 
 ## 確認の結果
 - 確かめた環境：クラウド（Linux）の作業ツリー。`bash scripts/check.sh` で確かめた（Java 21：`/usr/lib/jvm/java-21-openjdk-amd64`、SDK：`/opt/android-sdk`）
-- `check.ps1`（PC）では確かめていない。「自動テストで確かめられないもの」に開発者の任意の確認として残す
+- PC（Windows）での結果は、末尾の「PC（Windows）での結果」の節に書いた（開発者が確かめた）
 
 ### 83c5a37 の時点の結果
 コミット 83c5a37（ktlint の導入と既存のコードの整形）の後に確かめた。
@@ -271,3 +271,28 @@
 
 - V-5 (2) と V-1 に `--rerun-tasks` を付けたのは、前の実行の結果が残っていてタスクが `UP-TO-DATE` になり、テストが実行されなかったためである
 - HTTP 429 などのダウンロードの失敗は起きなかった
+
+### PC（Windows）での結果
+開発者が 2026-12-03 に、PC の作業ツリーで確かめた。
+対象はブランチ `feature/T002_ktlint` の 94bb317 である。
+
+#### 「自動テストで確かめられないもの」の2項目
+| 計画の項目 | 実行したこと | 結果 |
+|---|---|---|
+| PC で `check.ps1 -x lint` が通る | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1 -x lint` | 通った。`BUILD SUCCESSFUL`。40 タスクで、すべて `UP-TO-DATE` だった。直前の引数なしの実行と入力が同じためである。引数なしより 9 タスク少ない |
+| Android Studio で Gradle の同期が通る | Android Studio で開いて同期した | 通った（Android Studio の更新の後）。最初は失敗した。経緯は表の下に書く |
+
+- 同期の最初の失敗：「AGP 9.5.1 に未対応（対応は AGP 9.1.1 まで）」と出た
+- 原因は Android Studio の版が古いことである。AGP 9.5.1 は T001 から `main` にあり、T002 とは関係ない
+- Android Studio を Rabbit 2（2026.2.2）に更新したら、同期が通った
+- 同期のときに、Android Studio が `gradle/gradle-daemon-jvm.properties` を作った。T002 の範囲外なので、コミットしていない
+
+#### PC で重ねて確かめたこと
+クラウドで確かめた項目のうち、次のものを PC でも確かめた。
+
+| 対応する項目 | 実行したこと | 結果 |
+|---|---|---|
+| V-1 の前の改行の確認 | `git ls-files --eol '*.kt' '*.kts'` | 6件すべて `i/lf w/crlf` だった |
+| V-1 | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1`（引数なし） | 通った。`BUILD SUCCESSFUL`。49 タスクを実行した。Android lint のレポート（`lint-results-debug.html`・`.sarif`）が出た |
+| V-8 | `.\gradlew.bat ktlintFormat` のあと `git status` | 通った。変更なし（working tree clean） |
+| Android Studio の整形とぶつからない（「ktlint の設定」の `android_studio` を選んだ理由） | `Theme.kt` に Reformat Code（Ctrl+Alt+L）をかけたあと `git status` | 通った。差分なし。同期の前と、更新して同期が通った後の両方で差分なし |
