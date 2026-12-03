@@ -13,11 +13,11 @@ err() {
 }
 
 # JDK のフォルダの release から JAVA_VERSION の主版（先頭の数）を出す。読めなければ何も出さない
-# release の改行が CRLF でも同じ結果にするため、\r を取ってから読む
+# release の改行が CRLF でも同じ結果にするため、\r を取ってから読む。最後の行に改行がなくても読む
 java_major() {
     local release="$1/release" line
     [ -f "$release" ] || return 0
-    while IFS= read -r line; do
+    while IFS= read -r line || [ -n "$line" ]; do
         if [[ "$line" =~ ^JAVA_VERSION=\"([0-9]+) ]]; then
             printf '%s' "${BASH_REMATCH[1]}"
             return 0
@@ -70,6 +70,8 @@ if [ -z "$java_home" ]; then
     err "Java 21 以上が見つかりません。JAVA_HOME に Java 21 以上を設定してください（docs/cloud-setup.md）"
     exit 2
 fi
+# 相対パスでも、下でリポジトリのルートに移った後に使えるよう、絶対パスに直す
+java_home="$(CDPATH= cd -- "$java_home" && pwd -P)"
 export JAVA_HOME="$java_home"
 
 # --- ANDROID_HOME を決める ---
@@ -95,6 +97,7 @@ else
     err "Android SDK が見つかりません。ANDROID_HOME を設定するか、docs/cloud-setup.md の手順で入れてください"
     exit 2
 fi
+android_home="$(CDPATH= cd -- "$android_home" && pwd -P)"
 export ANDROID_HOME="$android_home"
 
 err "使う Java（JAVA_HOME）：$JAVA_HOME"
