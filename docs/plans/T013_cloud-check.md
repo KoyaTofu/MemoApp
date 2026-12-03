@@ -271,7 +271,7 @@ fi
 
 | 項目 | 内容 | 理由 |
 |---|---|---|
-| Android SDK cmdline-tools の取得元と版 | `dl.google.com` の `commandlinetools-linux-16111833_latest.zip`。SHA-256 `0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8` を照合する。ただし zip の `bin/android` は起動役で、起動のたびに本体（`dl.google.com/android/cli/latest/android-cli`）を取得して実行する。本体はハッシュで照合せず、版も「latest」で変わる（2026-12-03 開発者が受け入れ） | ビルドの道具を外から取って実行するため |
+| Android SDK cmdline-tools の取得元と版 | `dl.google.com` の `commandlinetools-linux-16111833_latest.zip`。SHA-256 `0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8` を照合する。ただし zip の `bin/android` は起動役で、`~/.android/bin/android-cli` がなければ本体（`dl.google.com/android/cli/latest/android-cli`）を取得して実行する（実際にはセッションごとに1回取得する）。本体はハッシュで照合せず、版も「latest」で変わる（2026-12-03 開発者が受け入れ） | ビルドの道具を外から取って実行するため |
 | SDK の部品 | `setup-android-sdk.sh` が `build-tools;36.0.0`・`platforms;android-37.0` を入れる。`platform-tools` は AGP が `gradlew check` の中で自動で入れる（ライセンスのファイルがあるため。版は AGP が決める。確かめたときは 37.0.3） | AGP が必要とする部品を外から取るため |
 | Android SDK のライセンス | `android sdk install` は、確認なしに `licenses/android-sdk-license` を作る。つまり Android SDK のライセンスに同意したことになる | 同意は開発者が行う。承認をもって同意とするか決めたい |
 | クラウド環境の設定 | セットアップスクリプトに3行を足す。ネットワークの許可は `dl.google.com` を足し済みで、これ以上足さない | 環境の設定は開発者だけが変える |

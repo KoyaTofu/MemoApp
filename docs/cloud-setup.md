@@ -48,7 +48,7 @@ fi
 
 ### `android` の本体
 - zip の `cmdline-tools/latest/bin/android` は約5MBの起動役である
-- 起動のたびに `https://dl.google.com/android/cli/latest/android-cli`（約79MB）を `~/.android/bin/android-cli` に取得して実行する
+- `~/.android/bin/android-cli` がなければ、`https://dl.google.com/android/cli/latest/android-cli`（約79MB）を取得して実行する（コンテナはセッションごとに作り直されるので、実際にはセッションごとに1回取得する）
 - 本体はハッシュで照合しておらず、版も「latest」で変わる（2026-12-03 は起動役 1.0.15498356、本体 1.1.16919734）
 - `~/.android/` の下に `analytics.settings`・`cli/tos_displayed`・`cli/last_update_check` もできる
 - この扱いは開発者が受け入れた（2026-12-03。理由は ADR の「結果」）
