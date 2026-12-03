@@ -15,13 +15,15 @@
 - ライブラリの版は `gradle/libs.versions.toml` だけで管理する（build.gradle.kts に版を直書きしない）
 - 選定の理由は [docs/adr/T001_tech-stack.md](docs/adr/T001_tech-stack.md)
 
-## コマンド（Windows / PowerShell）
-| 目的 | コマンド |
-|---|---|
-| lint＋単体テスト（完了報告の前に必ず実行） | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` |
-| 単体テストだけ | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1 -x lint` |
-| デバッグビルド | `.\gradlew.bat assembleDebug`（`ANDROID_HOME` が必要） |
+## コマンド
+| 目的 | PC（Windows / PowerShell） | Linux・クラウド（bash） |
+|---|---|---|
+| lint＋単体テスト（完了報告の前に必ず実行） | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` | `bash scripts/check.sh` |
+| 単体テストだけ | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1 -x lint` | `bash scripts/check.sh -x lint` |
+| デバッグビルド | `.\gradlew.bat assembleDebug`（`ANDROID_HOME` が必要） | `./gradlew assembleDebug`（`ANDROID_HOME` が必要） |
 
+- この書類と `.claude/agents/` で `scripts\check.ps1` と書いたところは、Linux では `bash scripts/check.sh` に読み替える（引数も同じ）
+- Linux では `scripts/check.sh` が Java 21 と `ANDROID_HOME` を自動で決める。SDK の入れ方は [docs/cloud-setup.md](docs/cloud-setup.md)
 - テストは Robolectric で PC 上で動く（実機・エミュレーター不要）。Robolectric は SDK 36 で動かすため Java 21 が必要。`scripts\check.ps1` が Android Studio 同梱の Java 21（JBR）と SDK の場所を自動で設定する
 - `gradlew` を直接使うときは `JAVA_HOME` を Java 21 に、`ANDROID_HOME` を `%LOCALAPPDATA%\Android\Sdk` にする（PC の既定は Java 17 で、`ANDROID_HOME` は未設定）
 - 初回は Robolectric の SDK のダウンロードで10分以上かかる。長いコマンドはバックグラウンドで実行する
@@ -109,6 +111,8 @@ MemoApplication.kt  依存を組み立てる（手書きの DI）
 - 既存のテストの期待値を変える・テストを消す必要があるもの。特に spec.md の番号（`// F2-3` など）が付いたテストは仕様そのものなので、変えるのは仕様の変更になる
 - 今回の作業と関係ない機能のテストが落ちたもの
 - 環境の問題（Java・SDK・Gradle・ダウンロード）。ビルド設定や環境変数を変えて回避しない
+  - 例：`scripts/check.sh` の終了コード 2（Java 21 か Android SDK が見つからず、Gradle を呼ばなかった）
+  - 例：Maven Central の一時的な HTTP 429。数分おいて1回だけ流し直してよい。流し直しは「自分で直してよい（最大3回）」の回数に数えない。それでも失敗したら報告する
 
 ## git と PR
 - `main` に直接コミットしない → 作業ブランチにコミットして PR を作る

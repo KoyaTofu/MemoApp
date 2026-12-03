@@ -3,13 +3,14 @@
 ## 秘密情報
 - `.env`、`local.properties`、署名鍵（`*.jks`・`*.keystore`・`keystore.properties`）は読まない・書かない・コミットしない
   - 代わりに：設定が必要なときは、項目名と手順を書いて開発者に作ってもらう
-  - `local.properties` は Android Studio が自動で作る。AI のビルドは `ANDROID_HOME`（`scripts\check.ps1` が設定する）を使う
+  - `local.properties` は Android Studio が自動で作る。AI のビルドは `ANDROID_HOME`（`scripts\check.ps1`・`scripts/check.sh` が設定する）を使う
 - API キーやパスワードをコード・書類・コミットメッセージに書かない
 - 今のところ秘密情報は不要（通信しないため）。必要になったら仕様の更新から始める
 
 ## 公開リポジトリのルール
 このリポジトリは GitHub で公開する。コミットしたものは履歴ごと誰でも見られ、後から消しても消し切れない。
 - 個人情報を書かない（本名、メールアドレス、PC のユーザー名が入ったパス、端末の識別情報）→ パスは `%LOCALAPPDATA%` や `scripts\` からの相対パスで書く
+  - Linux のパスは `/opt/android-sdk` や `$HOME` で書く
 - 画像（スクリーンショットなど）は、コミットする前に通知や個人のメモが写っていないか確かめる
 - コミットの作者のメールアドレスは GitHub の noreply アドレスにする（git の `user.email` はリポジトリごとに設定済み）
 - ライセンスは付けない（見るのは自由、再利用は不可）。ライセンスを足すときは開発者が決める
@@ -25,11 +26,13 @@
 | リリースビルド・署名・実機へのインストール（`adb install` など） | 対象の端末とビルドの種類 |
 | `AndroidManifest.xml` の権限（`<uses-permission>`）の追加・変更・削除 | 権限の名前と、必要な理由 |
 | PC の設定の変更（環境変数など） | 変える項目と値 |
+| クラウド環境の設定の変更（ネットワークの許可・セットアップスクリプト・環境変数） | 変える項目と値。設定は開発者が行う |
 
 ## 確認なしでしてよい操作
 - 作業ブランチ `feature/*` でのコミット
-- 作業ブランチの push と PR の作成（`scripts\check.ps1` が通り、レビュー担当の確認が終わった後）
-- `scripts\check.ps1`・`gradlew assembleDebug` などのビルドとテストの実行
+- 作業ブランチの push と PR の作成（`scripts\check.ps1` か `scripts/check.sh` が通り、レビュー担当の確認が終わった後）
+- `scripts\check.ps1`・`scripts/check.sh`・`gradlew assembleDebug` などのビルドとテストの実行
+- クラウドのコンテナでの `scripts/setup-android-sdk.sh` の実行（Android SDK を入れる。[cloud-setup.md](cloud-setup.md)）
 
 ## してはいけない操作
 - `main` へのコミット → 作業ブランチにコミットして PR を作る（例外は最初のコミットだけで、開発者の承認を得て行う）
