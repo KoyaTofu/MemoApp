@@ -111,11 +111,10 @@
 |---|---|---|
 | 1 | `$ANDROID_HOME/cmdline-tools/` を作り（`mkdir -p`）、その中に `mktemp -d -p "$ANDROID_HOME/cmdline-tools"` で新しい空の一時ディレクトリを作る。cmdline-tools（下の表）を `curl --fail` でそこに保存する。`sha256sum -c` で照合し、合わなければ止める | `$ANDROID_HOME/cmdline-tools/latest/bin/android` がある |
 | 2 | 照合が通ってから、一時ディレクトリの中で `unzip` する。zip の直下にある `cmdline-tools/` を `$ANDROID_HOME/cmdline-tools/latest` に移す。終わったら一時ディレクトリを消す | 1 と同じ |
+| 3 | `"$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install "build-tools;36.0.0" "platforms;android-37.0"` を実行する | `$ANDROID_HOME/build-tools/36.0.0/package.xml` と `$ANDROID_HOME/platforms/android-37.0/package.xml` が両方ある |
 
 - 一時ディレクトリを `$ANDROID_HOME/cmdline-tools/` の中に作るのは、移す先と同じファイルシステムにして、`mv` を名前の変更だけで済ませるため（途中で止まっても半端な `latest` が残りにくい）
 - 一時ディレクトリは `trap` で、失敗したときも消す。消すのはスクリプトが自分で作った一時ディレクトリだけにする
-| 3 | `"$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" sdk install "build-tools;36.0.0" "platforms;android-37.0"` を実行する | `$ANDROID_HOME/build-tools/36.0.0/package.xml` と `$ANDROID_HOME/platforms/android-37.0/package.xml` が両方ある |
-
 - zip の中は `cmdline-tools/bin/...` の形で、`cmdline-tools/` が直下にある（レビュー担当が zip を取得して確かめた）
 - `$ANDROID_HOME/cmdline-tools/latest` があるのに `bin/android` がないときは、途中で止まった残りとみなす。上書きせず、メッセージ（`cmdline-tools/latest が不完全です。消してから流し直してください：<パス>`）を出して止める（終了コード 1）。消すのは削除の操作なので、スクリプトでは行わない
 - 手順 3 の判定に `package.xml` を使うのは、途中で止まって中身が足りないフォルダを、入っていると誤って飛ばさないため（`package.xml` は部品の導入の最後にできる）
@@ -272,7 +271,7 @@ fi
 
 | 項目 | 内容 | 理由 |
 |---|---|---|
-| Android SDK cmdline-tools の取得元と版 | `dl.google.com` の `commandlinetools-linux-16111833_latest.zip`。SHA-256 `0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8` を照合する | ビルドの道具を外から取って実行するため |
+| Android SDK cmdline-tools の取得元と版 | `dl.google.com` の `commandlinetools-linux-16111833_latest.zip`。SHA-256 `0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8` を照合する。ただし zip の `bin/android` は起動役で、`~/.android/bin/android-cli` がなければ本体（`dl.google.com/android/cli/latest/android-cli`）を取得して実行する（実際にはセッションごとに1回取得する）。本体はハッシュで照合せず、版も「latest」で変わる（2026-12-03 開発者が受け入れ） | ビルドの道具を外から取って実行するため |
 | SDK の部品 | `setup-android-sdk.sh` が `build-tools;36.0.0`・`platforms;android-37.0` を入れる。`platform-tools` は AGP が `gradlew check` の中で自動で入れる（ライセンスのファイルがあるため。版は AGP が決める。確かめたときは 37.0.3） | AGP が必要とする部品を外から取るため |
 | Android SDK のライセンス | `android sdk install` は、確認なしに `licenses/android-sdk-license` を作る。つまり Android SDK のライセンスに同意したことになる | 同意は開発者が行う。承認をもって同意とするか決めたい |
 | クラウド環境の設定 | セットアップスクリプトに3行を足す。ネットワークの許可は `dl.google.com` を足し済みで、これ以上足さない | 環境の設定は開発者だけが変える |
@@ -327,3 +326,24 @@ fi
 12. 決定：Maven Central の 429 のときは、AI が数分おいて1回だけ流し直してよい（「最大3回」の回数に数えない）
 13. 決定：V-5 で、実装担当がクラウドのコンテナの `/opt/android-sdk` を `mv` で一時的に退避し、確かめたらすぐ戻してよい
 14. 決定：セットアップスクリプトで SDK の導入が失敗しても、止めずに警告を出して続ける（止めるとセッションが始まらないため）
+
+## 確認の結果（実装担当・2026-12-03・クラウド）
+| 項目 | 結果 | 確かめたこと |
+|---|---|---|
+| V-1 | 通った | `bash scripts/check.sh` が終了コード 0（`BUILD SUCCESSFUL`）。`MainActivityTest` が通り（1件・失敗 0）、`:app:lint` も動いた。それまでに Maven Central の HTTP 429 で3回失敗した。1回目は Gradle の依存（`kotlin-build-tools-compat`）、2回目と3回目は Robolectric の android-all（`repo1.maven.org`）。どれも数分おいて流し直した。`platform-tools` は AGP が自動で入れた（`Installing Android SDK Platform-Tools`） |
+| V-2 | 通った | `bash scripts/check.sh -x lint --dry-run` の出力に `:app:lint` がなく、`:app:testDebugUnitTest` がある。引数なしの `--dry-run` では `:app:lint` が出る |
+| V-3 | 通った | `bash scripts/check.sh 存在しないタスク名` が「Task not found」で終了コード 1 |
+| V-4 | 通った | `ANDROID_HOME=/nonexistent` でメッセージが出て終了コード 2。Gradle は動かない。`ANDROID_SDK_ROOT=/nonexistent` も同じ（メッセージは `ANDROID_SDK_ROOT に設定された…`） |
+| V-5 | 通った | `/opt/android-sdk` を退避して実行し、メッセージが出て終了コード 2。その後 `/opt/android-sdk` が戻ったことを確かめた |
+| V-6 | 通った | (1) `JAVA_VERSION="17.0.2"` の偽の `JAVA_HOME` で `PATH` の Java 21 に切り替わり、`--dry-run` が通った。(2) 偽の `JAVA_HOME` と `java` のない `PATH` で、Java の行が `/usr/lib/jvm/java-21-openjdk-amd64`。(3) CRLF の `JAVA_VERSION="21"` は 21 と判定された。(4) Java がないときの終了コード 2 はコードで確かめた。あわせて、空の `JAVA_HOME` が未設定と同じに扱われることも確かめた |
+| V-7 | 通った | `/tmp` から `bash <リポジトリ>/scripts/check.sh --dry-run` が通った |
+| V-8 | 一部（残りはマージの後） | 作業ブランチで root で `setup-android-sdk.sh` を実行し、cmdline-tools・2つの部品・`licenses/android-sdk-license` ができた（約8秒）。2回目は取得と導入を飛ばした。新しいセッションでの確認は、マージの後に開発者か進行役が行う |
+| V-9 | 通った | `git ls-files --eol scripts/*.sh` が `i/lf w/lf`、`git ls-files -s scripts/*.sh` が `100755` |
+| V-10 | 通った（PC で開発者が確かめた。2026-12-03） | Windows PowerShell 5.1 で、作業ブランチ（e268f80）を `git switch` して確かめた。`scripts` フォルダの中から `powershell -ExecutionPolicy Bypass -File check.ps1` を実行し、`BUILD SUCCESSFUL in 27s`（39 actionable tasks: 17 executed, 22 up-to-date）。`:app:lintReportDebug` も動いた。`scripts` の中から実行しても通ったので、スクリプトの1つ上に移ってから Gradle を呼ぶ動きも PC で確かめられた |
+| V-11 | 通った | 差分に `/home/`・`C:\Users`・メールアドレスがない（`git diff` を検索し、目でも見た） |
+| V-12 | 通った | SHA-256 を1文字変えた写しをリポジトリの外に作り、空の `ANDROID_HOME` に向けて実行した。終了コード 1 で止まり、`cmdline-tools/latest` はできず、一時ディレクトリも消えた |
+
+- ほかに確かめたこと：`cmdline-tools/latest` だけがあって `bin/android` がないとき、「不完全です」と出て終了コード 1。`curl` がないとき、名前を出して終了コード 2
+- レビューの後に直した2点も確かめた。V-2・V-4〜V-7 は直した後にもう一度流し、同じ結果になった
+  - 相対パスの `JAVA_HOME`・`ANDROID_HOME`（`/usr/lib/jvm` から `java-21-openjdk-amd64`・`../../../opt/android-sdk`）を絶対パスに直し、`--dry-run` が通った。直す前は Gradle が `JAVA_HOME is set to an invalid directory` で失敗した
+  - 最後の行に改行がない `release`（`JAVA_VERSION="21"`）を 21 と判定した。直す前は読めず、候補 2 に進んでいた

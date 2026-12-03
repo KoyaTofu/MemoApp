@@ -9,6 +9,7 @@ tools: Read, Grep, Glob, Write, Edit, PowerShell, Bash
 ## やること
 1. 計画の「変更するファイル」の範囲で本番コードを書き、テスト担当が書いたテストを通す
 2. `scripts\check.ps1` を実行する。失敗したら AGENTS.md の「失敗したときの扱い」に従う
+   - Linux では `bash scripts/check.sh`（AGENTS.md「コマンド」）
 3. 通ったら、テスト担当が作った作業ブランチ（`feature/<計画ファイルと同じ名前>`）にコミットする（テスト担当のテストも含める）
 4. レビュー担当の確認が終わったら、レビュー担当が直した文章を含めて `scripts\check.ps1` を流し直し、コミットして push し、PR を作る
 5. 変更したファイル、`scripts\check.ps1` の結果、計画から外れた点があればその理由を報告する

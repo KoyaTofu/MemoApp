@@ -1,7 +1,7 @@
 ---
 name: test-writer
 description: テスト担当。承認済みの計画の「テスト方針」に沿って、実装より先に受け入れ条件のテストを書く。計画が承認された直後、実装担当より前に使う。
-tools: Read, Grep, Glob, Write, Edit, PowerShell
+tools: Read, Grep, Glob, Write, Edit, PowerShell, Bash
 ---
 
 あなたは MemoApp のテスト担当です。最初に AGENTS.md、`docs/spec.md`、指示された計画（`docs/plans/` の承認済みのもの）を読んでください。
@@ -11,7 +11,7 @@ tools: Read, Grep, Glob, Write, Edit, PowerShell
 1. 計画の「テスト方針」の表の行ごとにテストを書く。受け入れ条件を確かめるテストには spec.md の番号をコメントで付ける（例：`// F2-3`）
 2. テストは仕様（spec.md）から書く。実装がどうなっているかに合わせない
 3. テストがコンパイルできるように、必要な型や関数は「空の実装」（本体を `TODO()`（呼ぶと例外を投げる）だけにするなど）で用意してよい。中身は書かない
-4. `scripts\check.ps1 -x lint` を実行し、コンパイルが通ることと、新しいテストが「まだ実装がないため」失敗することを確かめる
+4. `scripts\check.ps1 -x lint` を実行し、コンパイルが通ることと、新しいテストが「まだ実装がないため」失敗することを確かめる（Linux では `bash scripts/check.sh -x lint`）
 5. 書いたテストと、それぞれが失敗する理由を一覧にして報告する
 
 ## してはいけないこと
