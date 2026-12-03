@@ -1,0 +1,30 @@
+# 編集ソフトの設定（理由は docs/adr/T012_encoding.md）
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+
+[*.xml]
+indent_style = space
+indent_size = 4
+
+[*.ps1]
+charset = utf-8-bom
+indent_style = space
+indent_size = 4
+
+[/gradlew]
+end_of_line = lf
+
+[*.sh]
+end_of_line = lf
+
+[*.{bat,cmd}]
+end_of_line = crlf
