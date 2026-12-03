@@ -10,7 +10,7 @@
 | 1 | | **準備** | | | | |
 | 1.1 | T001 | 最小の Android プロジェクトと書類一式 | 完了 | 2026-12-02 | 2026-12-03 | 最初のコミット（PR なし） |
 | 1.2 | T012 | 文字コードと改行の統一 | 完了 | 2026-12-03 | 2026-12-03 | [計画](plans/T012_encoding.md)・PR #2 |
-| 1.3 | T013 | クラウドでの検証（`scripts/check.sh`） | レビュー中 | 2026-12-03 | | [計画](plans/T013_cloud-check.md) |
+| 1.3 | T013 | クラウドでの検証（`scripts/check.sh`） | PR 待ち | 2026-12-03 | | [計画](plans/T013_cloud-check.md)・PR #3 |
 | 1.4 | T002 | ktlint の導入 | 承認済み | 2026-12-03 | | [計画](plans/T002_ktlint.md) |
 | 2 | | **土台** | | | | |
 | 2.1 | T003 | domain（Memo・MemoBody・MemoRepository） | 未着手 | | | |
