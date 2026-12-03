@@ -18,9 +18,10 @@
 ## コマンド
 | 目的 | PC（Windows / PowerShell） | Linux・クラウド（bash） |
 |---|---|---|
-| lint＋単体テスト（完了報告の前に必ず実行） | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` | `bash scripts/check.sh` |
+| Android lint＋ktlint＋単体テスト（完了報告の前に必ず実行） | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` | `bash scripts/check.sh` |
 | 単体テストだけ | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1 -x lint` | `bash scripts/check.sh -x lint` |
 | デバッグビルド | `.\gradlew.bat assembleDebug`（`ANDROID_HOME` が必要） | `./gradlew assembleDebug`（`ANDROID_HOME` が必要） |
+| 整形を自動で直す（ktlint） | `.\gradlew.bat ktlintFormat`（Java 21 と `ANDROID_HOME` が必要） | `./gradlew ktlintFormat`（Java 21 と `ANDROID_HOME` が必要） |
 
 - この書類と `.claude/agents/` で `scripts\check.ps1` と書いたところは、Linux では `bash scripts/check.sh` に読み替える（引数も同じ）
 - Linux では `scripts/check.sh` が Java 21 と `ANDROID_HOME` を自動で決める。SDK の入れ方は [docs/cloud-setup.md](docs/cloud-setup.md)
@@ -57,6 +58,7 @@ MemoApplication.kt  依存を組み立てる（手書きの DI）
 - 新しく作る Screen・UI 部品には `@Preview` を付ける
 - 画面の文字列は `res/values/strings.xml` に書く（コードに日本語を直書きしない）
 - テスト名は日本語で「〇〇すると△△になる」と書く。受け入れ条件を確かめるテストには、spec.md の番号をコメントで付ける（例：`// F2-3`）。番号で検索するときは、機能ごとなら `F1-`（ハイフンまで含めて `F11-` に当たらないようにする）、1件なら `F1-1\b`（末尾を区切って `F1-10` に当たらないようにする）と書く。`F1` だけで検索しない
+- 整形は ktlint（設定は `.editorconfig`）に従う。理由は [docs/adr/T002_ktlint.md](docs/adr/T002_ktlint.md)
 - 本番コードに `!!` を使わない → `?:` や `requireNotNull` で理由を書く
 - 文字コードは UTF-8、作業ツリーの改行は CRLF（`.editorconfig`・`.gitattributes` に従う）。`gradlew`・`*.sh` は LF、`*.ps1` は BOM 付き。`*.ps1` を書き換えたら BOM が残っているか確かめる（理由は [docs/adr/T012_encoding.md](docs/adr/T012_encoding.md)）
 
