@@ -7,7 +7,7 @@ T番号は3桁の通し番号。一度付けた番号は付け直さず、新し
 
 ## 準備
 - [x] T001 最小の Android プロジェクトと書類一式を作る
-- [ ] T012 文字コードと改行の統一：`.gitattributes` と `.editorconfig` を足し、既存のファイルをそろえる。方針は UTF-8・CRLF 優先（LF でないと動かない `gradlew`・`*.sh` は LF、`*.ps1` は BOM 付き）（番号は追加順のため T012。T002 より前に行う）
+- [x] T012 文字コードと改行の統一：`.gitattributes` と `.editorconfig` を足し、既存のファイルをそろえる。方針は UTF-8・CRLF 優先（LF でないと動かない `gradlew`・`*.sh` は LF、`*.ps1` は BOM 付き）（番号は追加順のため T012。T002 より前に行う）
 - [ ] T013 クラウド（Linux）での検証：`scripts/check.ps1` と同じ確認をする `scripts/check.sh` を作り、AGENTS.md のコマンドの表に足す。Android SDK の入れ方を書類に残す（番号は追加順のため T013。T002 より前に行う）
 - [ ] T002 ktlint を入れて `scripts\check.ps1` で確かめる。Compose の関数名・日本語のテスト名の例外を設定する。`check.ps1 -x lint` の説明（「単体テストだけ」）が変わらないか確かめる（依存追加：ktlint の Gradle プラグイン。承認が必要）
 

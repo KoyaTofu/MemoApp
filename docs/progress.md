@@ -2,14 +2,14 @@
 
 タスクの中身は [tasks.md](tasks.md)、ここは「いつ何をしたか」の記録。
 
-**完了 1 / 13**（最終更新：2026-12-03）
+**完了 2 / 13**（最終更新：2026-12-03）
 
 ## WBS
 | WBS | T番号 | 作業 | 状態 | 着手日 | 完了日 | 計画・PR |
 |---|---|---|---|---|---|---|
 | 1 | | **準備** | | | | |
 | 1.1 | T001 | 最小の Android プロジェクトと書類一式 | 完了 | 2026-12-02 | 2026-12-03 | 最初のコミット（PR なし） |
-| 1.2 | T012 | 文字コードと改行の統一 | PR 待ち | 2026-12-03 | | [計画](plans/T012_encoding.md)・PR #2 |
+| 1.2 | T012 | 文字コードと改行の統一 | 完了 | 2026-12-03 | 2026-12-03 | [計画](plans/T012_encoding.md)・PR #2 |
 | 1.3 | T013 | クラウドでの検証（`scripts/check.sh`） | 承認済み | 2026-12-03 | | [計画](plans/T013_cloud-check.md) |
 | 1.4 | T002 | ktlint の導入 | 承認済み | 2026-12-03 | | [計画](plans/T002_ktlint.md) |
 | 2 | | **土台** | | | | |
@@ -28,7 +28,19 @@
 ## 完了の記録（新しい順）
 | 日付 | T番号 | できたこと |
 |---|---|---|
+| 2026-12-03 | T012 | `.gitattributes`・`.editorconfig` を足し、UTF-8・CRLF（`gradlew`・`*.sh` は LF、`*.ps1` は BOM 付き）にそろえた。PC での確認は下の「T012 の PC での確認」 |
 | 2026-12-03 | T001 | 最小の Android プロジェクト（`scripts\check.ps1` が通る）と、AI 向けの書類一式・4担当の定義 |
+
+## T012 の PC での確認（2026-12-03）
+| 確かめたこと | 結果 |
+|---|---|
+| V-5：Windows PowerShell 5.1 が BOM 付きの `check.ps1` の日本語を読む | `True` |
+| `scripts\check.ps1` | 通った |
+| 作業ツリーを CRLF にそろえ直す | 開発者の承認を受けて `git rm -r --cached -q .` → `git reset --hard` を行った。`git ls-files --eol` で、`gradlew`（`eol=lf`）と `gradle-wrapper.jar`（バイナリ）以外はすべて `w/crlf` |
+| V-9 の後半：CRLF の書類を Claude Code が読む | 新しいセッションで `AGENTS.md` が読まれていた。サブエージェントの一覧に planner・reviewer・test-writer・implementer の4つが出た |
+
+- 補足：今の Claude Code には `/agents` の画面がない（「The /agents wizard has been removed」と出る）
+- 担当が読み込まれたかは、「使えるサブエージェントの種類を一覧にして」と聞いて確かめた
 
 ## 書き方
 - 状態は次のどれかにする：未着手 → 計画中 → 承認待ち → 承認済み → テスト中 → 実装中 → レビュー中 → PR 待ち → 完了
