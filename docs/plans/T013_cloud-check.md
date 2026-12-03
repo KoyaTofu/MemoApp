@@ -339,7 +339,7 @@ fi
 | V-7 | 通った | `/tmp` から `bash <リポジトリ>/scripts/check.sh --dry-run` が通った |
 | V-8 | 一部（残りはマージの後） | 作業ブランチで root で `setup-android-sdk.sh` を実行し、cmdline-tools・2つの部品・`licenses/android-sdk-license` ができた（約8秒）。2回目は取得と導入を飛ばした。新しいセッションでの確認は、マージの後に開発者か進行役が行う |
 | V-9 | 通った | `git ls-files --eol scripts/*.sh` が `i/lf w/lf`、`git ls-files -s scripts/*.sh` が `100755` |
-| V-10 | PC で開発者が確かめる | `check.ps1` は変えていない |
+| V-10 | 通った（PC で開発者が確かめた。2026-12-03） | Windows PowerShell 5.1 で、作業ブランチ（e268f80）を `git switch` して確かめた。`scripts` フォルダの中から `powershell -ExecutionPolicy Bypass -File check.ps1` を実行し、`BUILD SUCCESSFUL in 27s`（39 actionable tasks: 17 executed, 22 up-to-date）。`:app:lintReportDebug` も動いた。`scripts` の中から実行しても通ったので、スクリプトの1つ上に移ってから Gradle を呼ぶ動きも PC で確かめられた |
 | V-11 | 通った | 差分に `/home/`・`C:\Users`・メールアドレスがない（`git diff` を検索し、目でも見た） |
 | V-12 | 通った | SHA-256 を1文字変えた写しをリポジトリの外に作り、空の `ANDROID_HOME` に向けて実行した。終了コード 1 で止まり、`cmdline-tools/latest` はできず、一時ディレクトリも消えた |
 
