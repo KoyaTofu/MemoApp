@@ -19,7 +19,7 @@
 | 目的 | PC（Windows / PowerShell） | Linux・クラウド（bash） |
 |---|---|---|
 | Android lint＋ktlint＋単体テスト（完了報告の前に必ず実行） | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` | `bash scripts/check.sh` |
-| 単体テストだけ | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1 -x lint` | `bash scripts/check.sh -x lint` |
+| ktlint＋単体テスト（Android lint を除く） | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1 -x lint` | `bash scripts/check.sh -x lint` |
 | デバッグビルド | `.\gradlew.bat assembleDebug`（`ANDROID_HOME` が必要） | `./gradlew assembleDebug`（`ANDROID_HOME` が必要） |
 | 整形を自動で直す（ktlint） | `.\gradlew.bat ktlintFormat`（Java 21 と `ANDROID_HOME` が必要） | `./gradlew ktlintFormat`（Java 21 と `ANDROID_HOME` が必要） |
 

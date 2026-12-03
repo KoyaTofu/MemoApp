@@ -1,6 +1,6 @@
 # ADR T002_ktlint: ktlint の入れ方と書式
 
-- 状態：提案中
+- 状態：承認済み
 - 日付：2026-12-03
 
 ## 背景
@@ -23,7 +23,9 @@
 | `*.kt`・`*.kts` | `@Composable` の関数は `function-naming` の対象外 | Compose の関数名は大文字で始めるため |
 | `app/src/test/**/*.kt` | `function-naming` を止める | テスト名を日本語で書くため |
 
-- 単体テストだけを動かすときの ktlint の外し方：TODO（要確認）。計画の案 1（`-x lint -x ktlintCheck`）では外れなかった。ktlint-gradle 14.2.0 は、`check` に `ktlintCheck` ではなく、ソースごとの検査タスクを直接つなぐため
+- 単体テストのコマンドは `-x lint` のまま変えない。このコマンドでは Android lint だけが外れ、ktlint も動く
+- このため、AGENTS.md の説明を「単体テストだけ」から「ktlint＋単体テスト（Android lint を除く）」に変える
+- ktlint を止める設定はビルドに足さない。コマンドも設定も増やさずに、説明を実際の動きに合わせるため
 
 ## 検討した他の案
 | 案 | 良い点 | 選ばなかった理由 |
@@ -32,9 +34,13 @@
 | ktlint の CLI を `check.ps1`・`check.sh` から呼ぶ | Gradle に依存を足さない | CLI を PC とクラウドの両方に入れる必要がある |
 | 書式を `ktlint_official` にする | ktlint の既定で、規則が多い | Android Studio の既定の整形と食い違う箇所が増える |
 | 検査を `app` だけにする | 設定が少ない | ルートの2つの `.kts` が整形の決まりから外れる |
+| 単体テストだけのコマンドを `-x lint -x ktlintCheck` にする | 説明「単体テストだけ」が正しいまま残る | ktlint が外れない。ktlint-gradle 14.2.0 は、`ktlintCheck` ではなくソースセットごとの検査タスクを `check` に直接つなぐため |
+| Gradle のプロパティ `skipKtlint` で ktlint のタスクを止める（`-x lint -PskipKtlint`） | 説明「単体テストだけ」が正しいまま残る | ルートと `app` の両方の `build.gradle.kts` に設定が増える。値を見ない作りでは `-PskipKtlint=false` でも止まる。コマンドが長くなる |
 
 ## 結果
 - `check.ps1`・`check.sh` の1回で、Android lint・ktlint・単体テストが動く
 - 整形は `ktlintFormat` で自動で直せる。`.editorconfig` の `end_of_line = crlf` に従い、改行は CRLF のまま残る
 - `android_studio` では、末尾のカンマ（trailing comma）を付けない。引数が1行に収まれば1行にまとめる
+- `-x lint`（単体テストのコマンド）でも ktlint が動く。整形の違反があると失敗し、`test` のタスクが実行されないことがある
+- 整形の違反は `ktlintFormat` で直してから流し直す
 - ktlint の版を上げるときは、規則が増えて既存のコードが失敗することがある。`ktlintFormat` で直してから上げる

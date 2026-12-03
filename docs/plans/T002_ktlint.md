@@ -240,3 +240,32 @@
    - 「整形で自分が書いたファイル以外が変わったら、戻して報告する」
    - 理由：Gradle は最初の失敗で止まるので、整形の失敗のままでは「新しいテストが失敗する」ことを確かめられない。書かないと、テスト担当が ktlint の失敗をテストの失敗と取り違えるおそれがある
 7. 決定（開発者が決めた）：確かめ方の結果は、T013 と同じく、完了のときに実装担当がこの計画の末尾に「## 確認の結果」の節を足して書く（「テスト方針」の「確認の結果の書き方」）
+
+## 確認の結果
+- 確かめた環境：クラウド（Linux）の作業ツリー。`bash scripts/check.sh` で確かめた（Java 21：`/usr/lib/jvm/java-21-openjdk-amd64`、SDK：`/opt/android-sdk`）
+- `check.ps1`（PC）では確かめていない。「自動テストで確かめられないもの」に開発者の任意の確認として残す
+
+### 83c5a37 の時点の結果
+コミット 83c5a37（ktlint の導入と既存のコードの整形）の後に確かめた。
+
+| 項目 | 実行したコマンド | 結果 |
+|---|---|---|
+| V-2 ktlint が `.kt` を検査している | `bash scripts/check.sh`（`app/src/main` と `app/src/test` に一時的な違反を入れて） | 通った。ktlint で失敗した。違反は戻した |
+| V-3 Compose の関数名の例外が効く | `bash scripts/check.sh` | 通った。`AppRoot`・`MemoAppTheme` があっても成功した |
+| V-4 日本語のテスト名の例外がテストにだけ効く | `bash scripts/check.sh`（`app/src/main` に大文字始まりの関数を一時的に入れて） | 通った。テストは成功し、`app/src/main` の関数は失敗した。戻した |
+| V-7 ルートの `.kts` が検査されている | `bash scripts/check.sh`（ルートの `build.gradle.kts`・`settings.gradle.kts` に一時的な違反を入れて） | 通った。どちらも失敗した。戻した |
+| V-8 整形で改行も中身も変わらない | `./gradlew ktlintFormat` | 通った。`.kt`・`.kts` は `w/crlf` のまま。`git status` は変更なし |
+| V-9 `check.ps1` の BOM と CRLF | `git ls-files --eol`・`head -c 3 \| od`・`git ls-files -s` | 通った。今回のコミットの前にも同じ結果を確かめた（`check.ps1` は `i/lf w/crlf` で先頭が `ef bb bf`。`check.sh` は `w/lf`・`100755`） |
+
+### 今回の結果（再承認の後）
+残りの作業（AGENTS.md・`.claude/agents/test-writer.md`・ADR）の後に確かめた。
+
+| 項目 | 実行したコマンド | 結果 |
+|---|---|---|
+| V-5 (1) | `bash scripts/check.sh -x lint --dry-run` | 通った。終了コード 0。`grep -i lint \| grep -vi ktlint` は空。`:app:testDebugUnitTest` があった |
+| V-5 (2) | `bash scripts/check.sh -x lint --rerun-tasks` | 通った。終了コード 0。`:app:testDebugUnitTest` が実行され、1件成功、失敗0件。`:app:lint` は動かなかった |
+| V-6 | V-5 (1) と同じ出力を `grep -i ktlint` で探した | 通った。ルートの `:ktlintKotlinScriptCheck` と、`:app:ktlintMainSourceSetCheck`・`:app:ktlintTestSourceSetCheck`・`:app:ktlintKotlinScriptCheck` などがあった |
+| V-1 | 先に `git ls-files --eol '*.kt' '*.kts'`。そのあと `bash scripts/check.sh --rerun-tasks` と、引数なしの `bash scripts/check.sh` | 通った。`.kt`・`.kts` の6件はすべて `w/crlf`。どちらも終了コード 0 で `BUILD SUCCESSFUL`。`:app:lint`・ktlint・`:app:testDebugUnitTest`（1件成功、失敗0件）が動いた |
+
+- V-5 (2) と V-1 に `--rerun-tasks` を付けたのは、前の実行の結果が残っていてタスクが `UP-TO-DATE` になり、テストが実行されなかったためである
+- HTTP 429 などのダウンロードの失敗は起きなかった
