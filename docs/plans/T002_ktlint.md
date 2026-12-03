@@ -250,12 +250,14 @@
 
 | 項目 | 実行したコマンド | 結果 |
 |---|---|---|
-| V-2 ktlint が `.kt` を検査している | `bash scripts/check.sh`（`app/src/main` と `app/src/test` に一時的な違反を入れて） | 通った。ktlint で失敗した。違反は戻した |
-| V-3 Compose の関数名の例外が効く | `bash scripts/check.sh` | 通った。`AppRoot`・`MemoAppTheme` があっても成功した |
-| V-4 日本語のテスト名の例外がテストにだけ効く | `bash scripts/check.sh`（`app/src/main` に大文字始まりの関数を一時的に入れて） | 通った。テストは成功し、`app/src/main` の関数は失敗した。戻した |
-| V-7 ルートの `.kts` が検査されている | `bash scripts/check.sh`（ルートの `build.gradle.kts`・`settings.gradle.kts` に一時的な違反を入れて） | 通った。どちらも失敗した。戻した |
-| V-8 整形で改行も中身も変わらない | `./gradlew ktlintFormat` | 通った。`.kt`・`.kts` は `w/crlf` のまま。`git status` は変更なし |
-| V-9 `check.ps1` の BOM と CRLF | `git ls-files --eol`・`head -c 3 \| od`・`git ls-files -s` | 通った。今回のコミットの前にも同じ結果を確かめた（`check.ps1` は `i/lf w/crlf` で先頭が `ef bb bf`。`check.sh` は `w/lf`・`100755`） |
+| V-2 ktlint が `.kt` を検査している | `bash scripts/check.sh`（`app/src/main` と `app/src/test` に一時的な違反を入れて） | 通った。`app/src/main` に入れた行末の空白は `:app:ktlintMainSourceSetCheck` で、`app/src/test` に入れた `import` の並びの乱れは `:app:ktlintTestSourceSetCheck` で失敗した。AGP 9 の内蔵 Kotlin でもソースを見つけている。違反は戻した |
+| V-3 Compose の関数名の例外が効く | `bash scripts/check.sh` | 通った。`AppRoot`・`MemoAppTheme` があっても成功した。整形では、`ktlint_official` で求められる末尾のカンマが「Unnecessary trailing comma」として消された。`android_studio` が効いている |
+| V-4 日本語のテスト名の例外がテストにだけ効く | `bash scripts/check.sh`（`app/src/main` に大文字始まりの関数を一時的に入れて） | 通った。テストの `起動するとアプリ名が表示される` があっても成功した。`app/src/main` に足した `fun BadName(): Int = 1` は「Function name should start with a lowercase letter」で失敗した。戻した |
+| V-7 ルートの `.kts` が検査されている | `bash scripts/check.sh`（ルートの `build.gradle.kts`・`settings.gradle.kts` に一時的な違反を入れて） | 通った。どちらも `:ktlintKotlinScriptCheck` で失敗した（`:check` は `:ktlintKotlinScriptCheck` に依存する）。戻した |
+| V-8 整形で改行も中身も変わらない | `./gradlew ktlintFormat`（コミットの後） | 通った。`.kt`・`.kts` は `w/crlf` のまま。`git status` は変更なし |
+| V-9 `check.ps1` の BOM と CRLF | `git ls-files --eol`・`head -c 3 \| od`・`git ls-files -s` | 通った。a277f4d の時点でも同じ結果だった（`check.ps1` は `i/lf w/crlf` で先頭が `ef bb bf`。`check.sh` は `w/lf`・`100755`） |
+
+- V-1 は今回流し直した（下の表）。83c5a37 の時点では、整形の前は ktlint の違反（末尾のカンマなど6件）で失敗し、`ktlintFormat` の後は通った。`.kt`・`.kts` はすべて `w/crlf` だった
 
 ### 今回の結果（再承認の後）
 残りの作業（AGENTS.md・`.claude/agents/test-writer.md`・ADR）の後に確かめた。
