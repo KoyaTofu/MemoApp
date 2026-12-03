@@ -1,4 +1,4 @@
-# lint と単体テストをまとめて実行する（AGENTS.md「コマンド」）
+﻿# lint と単体テストをまとめて実行する（AGENTS.md「コマンド」）
 # 使い方: powershell -ExecutionPolicy Bypass -File scripts\check.ps1 [追加の Gradle 引数]
 #
 # - Robolectric（SDK 36）は Java 21 が必要。JAVA_HOME が 21 未満なら Android Studio 同梱の JBR を使う

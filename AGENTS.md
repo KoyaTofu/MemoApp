@@ -56,6 +56,7 @@ MemoApplication.kt  依存を組み立てる（手書きの DI）
 - 画面の文字列は `res/values/strings.xml` に書く（コードに日本語を直書きしない）
 - テスト名は日本語で「〇〇すると△△になる」と書く。受け入れ条件を確かめるテストには、spec.md の番号をコメントで付ける（例：`// F2-3`）。番号で検索するときは、機能ごとなら `F1-`（ハイフンまで含めて `F11-` に当たらないようにする）、1件なら `F1-1\b`（末尾を区切って `F1-10` に当たらないようにする）と書く。`F1` だけで検索しない
 - 本番コードに `!!` を使わない → `?:` や `requireNotNull` で理由を書く
+- 文字コードは UTF-8、作業ツリーの改行は CRLF（`.editorconfig`・`.gitattributes` に従う）。`gradlew`・`*.sh` は LF、`*.ps1` は BOM 付き。`*.ps1` を書き換えたら BOM が残っているか確かめる（理由は [docs/adr/T012_encoding.md](docs/adr/T012_encoding.md)）
 
 ## 作業の進め方（必ず守る）
 1つのタスク（[docs/tasks.md](docs/tasks.md) の1行）を、次の順に担当を替えて進める。担当の詳しい指示は `.claude/agents/` にある（Claude 以外の AI も同じ分担で動く）。
