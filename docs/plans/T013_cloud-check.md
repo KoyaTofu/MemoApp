@@ -327,3 +327,21 @@ fi
 12. 決定：Maven Central の 429 のときは、AI が数分おいて1回だけ流し直してよい（「最大3回」の回数に数えない）
 13. 決定：V-5 で、実装担当がクラウドのコンテナの `/opt/android-sdk` を `mv` で一時的に退避し、確かめたらすぐ戻してよい
 14. 決定：セットアップスクリプトで SDK の導入が失敗しても、止めずに警告を出して続ける（止めるとセッションが始まらないため）
+
+## 確認の結果（実装担当・2026-12-03・クラウド）
+| 項目 | 結果 | 確かめたこと |
+|---|---|---|
+| V-1 | 未確認（環境の問題） | Maven Central の HTTP 429 で2回とも失敗した。1回目は Gradle の依存（`kotlin-build-tools-compat`）、数分おいた2回目は Robolectric の android-all（`repo1.maven.org`）。決まりどおり流し直しは1回で止めた。2回目はコンパイルまで通り、`MainActivityTest` が android-all を取れずに失敗した。`platform-tools` は AGP が自動で入れた（`Installing Android SDK Platform-Tools`） |
+| V-2 | 通った | `bash scripts/check.sh -x lint --dry-run` の出力に `:app:lint` がなく、`:app:testDebugUnitTest` がある。引数なしの `--dry-run` では `:app:lint` が出る |
+| V-3 | 通った | `bash scripts/check.sh 存在しないタスク名` が「Task not found」で終了コード 1 |
+| V-4 | 通った | `ANDROID_HOME=/nonexistent` でメッセージが出て終了コード 2。Gradle は動かない。`ANDROID_SDK_ROOT=/nonexistent` も同じ（メッセージは `ANDROID_SDK_ROOT に設定された…`） |
+| V-5 | 通った | `/opt/android-sdk` を退避して実行し、メッセージが出て終了コード 2。その後 `/opt/android-sdk` が戻ったことを確かめた |
+| V-6 | 通った | (1) `JAVA_VERSION="17.0.2"` の偽の `JAVA_HOME` で `PATH` の Java 21 に切り替わり、`--dry-run` が通った。(2) 偽の `JAVA_HOME` と `java` のない `PATH` で、Java の行が `/usr/lib/jvm/java-21-openjdk-amd64`。(3) CRLF の `JAVA_VERSION="21"` は 21 と判定された。(4) Java がないときの終了コード 2 はコードで確かめた。あわせて、空の `JAVA_HOME` が未設定と同じに扱われることも確かめた |
+| V-7 | 通った | `/tmp` から `bash <リポジトリ>/scripts/check.sh --dry-run` が通った |
+| V-8 | 一部（残りはマージの後） | 作業ブランチで root で `setup-android-sdk.sh` を実行し、cmdline-tools・2つの部品・`licenses/android-sdk-license` ができた（約8秒）。2回目は取得と導入を飛ばした。新しいセッションでの確認は、マージの後に開発者か進行役が行う |
+| V-9 | 通った | `git ls-files --eol scripts/*.sh` が `i/lf w/lf`、`git ls-files -s scripts/*.sh` が `100755` |
+| V-10 | PC で開発者が確かめる | `check.ps1` は変えていない |
+| V-11 | 通った | 差分に `/home/`・`C:\Users`・メールアドレスがない（`git diff` を検索し、目でも見た） |
+| V-12 | 通った | SHA-256 を1文字変えた写しをリポジトリの外に作り、空の `ANDROID_HOME` に向けて実行した。終了コード 1 で止まり、`cmdline-tools/latest` はできず、一時ディレクトリも消えた |
+
+- ほかに確かめたこと：`cmdline-tools/latest` だけがあって `bin/android` がないとき、「不完全です」と出て終了コード 1。`curl` がないとき、名前を出して終了コード 2
