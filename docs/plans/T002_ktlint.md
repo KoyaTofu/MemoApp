@@ -3,7 +3,7 @@
 - 対象の仕様：`docs/spec.md` の該当なし（開発の土台のタスク。受け入れ条件 F番号はない）
 - 対象のタスク：`docs/tasks.md` の T002
 - 状態：承認済み
-- 承認：2026-12-03（「確認したいこと」は、人が推奨案で決めた）
+- 承認：2026-12-03（「確認したいこと」は、開発者が推奨案で決めた）
 
 ## 前提
 - `docs/tasks.md` の順は T012 → T013 → T002 である
@@ -117,7 +117,7 @@
 | `docs/progress.md` | 変更 | T002 の状態・着手日・計画へのリンクを書く（計画担当は `docs/plans/` 以外を書き換えないため、進行役か次の担当が行う） |
 
 ## 依存ライブラリ・DB・権限の変更
-- **追加する依存（人の承認が必要）**
+- **追加する依存（開発者の承認が必要）**
 
 | 名前 | 種類 | 版 | 理由 |
 |---|---|---|---|
@@ -164,7 +164,7 @@
 | V-9 `check.ps1` の BOM と CRLF が保たれている | `git ls-files --eol scripts/check.ps1` が `i/lf w/crlf`。T012 の V-4 と同じコマンドで BOM を確かめる：先頭の3バイトが `ef bb bf`（Bash：`head -c 3 scripts/check.ps1 \| od -An -tx1`、PowerShell：`[IO.File]::ReadAllBytes("<絶対パス>")[0..2]` が `239 187 191`）。Bash では `git ls-files \| xargs file \| grep -i bom` に出るのが `scripts/check.ps1` だけ。`check.sh` は `git ls-files --eol` が `w/lf`、`git ls-files -s` が `100755` のまま | 手で実行 |
 
 - テスト担当の手順（新しいテストが失敗することを確かめる）は、このタスクでは当てはまらない。確認したいこと 2 を参照
-- 自動テストで確かめられないもの：Android Studio で開き、Gradle の同期が通ることを人が確かめる（任意）
+- 自動テストで確かめられないもの：Android Studio で開き、Gradle の同期が通ることを開発者が確かめる（任意）
 
 ## 確認したいこと
 1. TODO（要確認）書式を `android_studio` にしてよいか（代わりは `ktlint_official`）

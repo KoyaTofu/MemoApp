@@ -3,7 +3,7 @@
 - 対象の仕様：`docs/spec.md` に該当なし（開発の土台のタスク。受け入れ条件 F番号はない）
 - 対象のタスク：`docs/tasks.md` の T013
 - 状態：承認済み
-- 承認：2026-12-03（「確認したいこと」は、人が推奨案で決めた）
+- 承認：2026-12-03（「確認したいこと」は、開発者が推奨案で決めた）
 
 ## 設計方針
 
@@ -147,9 +147,9 @@
 
 | 案 | 内容 | 良い点 | 気になる点 |
 |---|---|---|---|
-| A | クラウド環境の「セットアップスクリプト」に、SDK を入れる処理を全部書く | リポジトリを変えない。root で動き、Claude の起動前に終わる。PC の Claude Code には影響しない | 中身が git に残らず、PR でレビューできない。AI からも中身が見えない。人が環境の設定に手で貼る必要がある |
+| A | クラウド環境の「セットアップスクリプト」に、SDK を入れる処理を全部書く | リポジトリを変えない。root で動き、Claude の起動前に終わる。PC の Claude Code には影響しない | 中身が git に残らず、PR でレビューできない。AI からも中身が見えない。開発者が環境の設定に手で貼る必要がある |
 | B | リポジトリの `.claude/settings.json` に SessionStart フックを書き、そこから入れる | git に残り、レビューできる。環境の設定を変えなくてよい | PC のセッションでも動くので、クラウドかどうかの判定が要る。再開（resume）のたびにも動きうる。起動のたびに通信する処理が設定ファイルに入る。Claude 以外の AI には効かない |
-| C | 入れる処理は `scripts/setup-android-sdk.sh`（リポジトリ）に書き、セットアップスクリプトはそれを呼ぶ数行だけにする | 処理が git に残り、PR でレビューできる。PC には影響しない。Claude 以外の AI や手でも同じスクリプトを使える | 人が環境の設定に数行を貼る必要がある |
+| C | 入れる処理は `scripts/setup-android-sdk.sh`（リポジトリ）に書き、セットアップスクリプトはそれを呼ぶ数行だけにする | 処理が git に残り、PR でレビューできる。PC には影響しない。Claude 以外の AI や手でも同じスクリプトを使える | 開発者が環境の設定に数行を貼る必要がある |
 
 - C が成り立つことは進行役が確かめた。セットアップスクリプトは、リポジトリの clone の後、Claude が始まる前に root で動く
 - ただし作業ディレクトリはリポジトリの親で、リポジトリは相対パス `MemoApp/` にある
@@ -202,20 +202,20 @@ fi
 | `planner.md` | 変えない | コマンドを実行しない |
 
 - 全部の記述を2つ並べる案は選ばない。AGENTS.md の読み替えの1行で足り、書く場所が増えると食い違いやすいため
-- `tools` の変更は担当の権限を広げる変更なので、人の承認が要る（確認したいこと 6）
+- `tools` の変更は担当の権限を広げる変更なので、開発者の承認が要る（確認したいこと 6）
 
 #### `docs/security.md`
 | 箇所 | 変更 |
 |---|---|
 | 秘密情報（6行目） | 「`ANDROID_HOME`（`scripts\check.ps1` が設定する）」を「`scripts\check.ps1`・`scripts/check.sh` が設定する」にする |
 | 公開リポジトリのルール（12行目） | 「Linux のパスは `/opt/android-sdk` や `$HOME` で書く」を足す |
-| 事前に確認が必要な操作 | 行を足す：「クラウド環境の設定の変更（ネットワークの許可・セットアップスクリプト・環境変数）」。伝えること：変える項目と値。設定は人が行う |
+| 事前に確認が必要な操作 | 行を足す：「クラウド環境の設定の変更（ネットワークの許可・セットアップスクリプト・環境変数）」。伝えること：変える項目と値。設定は開発者が行う |
 | 確認なしでしてよい操作 | `scripts/check.sh` の実行を足す。`scripts/setup-android-sdk.sh` のクラウドのコンテナでの実行も足す（確認したいこと 5） |
 | 確認なしでしてよい操作（31行目） | push の条件に `scripts/check.sh` が通った場合も含める |
 
 - 環境変数の扱い：`check.sh` は自分のプロセスの中で `JAVA_HOME`・`ANDROID_HOME` を設定するだけで、`check.ps1` と同じ。「PC の設定の変更」には当たらない
-- クラウドのコンテナはセッションごとに作り直され、PC の設定ではない。ただし環境の設定（ネットワークの許可・セットアップスクリプト）は次のセッションにも残るので、人が変える
-- ネットワークの許可：人が足したのは `dl.google.com` だけで、それで足りた（Google の Maven も `dl.google.com/dl/android/maven2` にある）。許可の追加は AI が行わず、必要な宛先を報告する
+- クラウドのコンテナはセッションごとに作り直され、PC の設定ではない。ただし環境の設定（ネットワークの許可・セットアップスクリプト）は次のセッションにも残るので、開発者が変える
+- ネットワークの許可：開発者が足したのは `dl.google.com` だけで、それで足りた（Google の Maven も `dl.google.com/dl/android/maven2` にある）。許可の追加は AI が行わず、必要な宛先を報告する
 - 通信権限（`INTERNET`）の禁止はアプリの話で、このタスクは変えない（Manifest は触らない）
 
 #### `docs/cloud-setup.md`（新規）
@@ -225,7 +225,7 @@ fi
 
 | 宛先 | 使い道 | 許可 |
 |---|---|---|
-| `dl.google.com` | cmdline-tools・SDK の部品・Google の Maven（`dl.google.com/dl/android/maven2`） | 人が足した |
+| `dl.google.com` | cmdline-tools・SDK の部品・Google の Maven（`dl.google.com/dl/android/maven2`） | 開発者が足した |
 | `services.gradle.org` | Gradle の本体 | もとから届く |
 | `repo.maven.apache.org`・`repo1.maven.org`（Maven Central） | 依存・Robolectric の android-all | もとから届く |
 | `plugins.gradle.org` | Gradle のプラグイン | もとから届く |
@@ -243,7 +243,7 @@ fi
 | `$'\r'` のエラー | 改行コードが CRLF | T012 の `.gitattributes` を確かめる |
 | `check.sh` の終了コード 2 | Java 21 か SDK がない | セットアップスクリプトの設定を確かめる |
 | ライセンス未同意で AGP が部品を取れない | `licenses/` がない | `setup-android-sdk.sh` を流し直す |
-| セットアップの警告「Android SDK を入れられませんでした」の後、Gradle が SDK のエラーで失敗する | SDK の導入が途中で止まった | root で `setup-android-sdk.sh` を流し直す。`cmdline-tools/latest が不完全です` と出たら、そのフォルダを消してから流し直す（消すのは人の承認を得てから） |
+| セットアップの警告「Android SDK を入れられませんでした」の後、Gradle が SDK のエラーで失敗する | SDK の導入が途中で止まった | root で `setup-android-sdk.sh` を流し直す。`cmdline-tools/latest が不完全です` と出たら、そのフォルダを消してから流し直す（消すのは開発者の承認を得てから） |
 | Maven Central が HTTP 429 | プロキシ経由の一時的な制限 | 数分おいて流し直す |
 | 初回がとても遅い | SDK・Gradle・Robolectric をセッションごとに取り直す | バックグラウンドで実行する |
 
@@ -268,14 +268,14 @@ fi
 - 依存ライブラリ（`libs.versions.toml`）の追加・更新：なし
 - DB スキーマの変更：なし
 - `AndroidManifest.xml` の権限の変更：なし
-- **ライブラリではないが、人の承認が要るもの**
+- **ライブラリではないが、開発者の承認が要るもの**
 
 | 項目 | 内容 | 理由 |
 |---|---|---|
 | Android SDK cmdline-tools の取得元と版 | `dl.google.com` の `commandlinetools-linux-16111833_latest.zip`。SHA-256 `0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8` を照合する | ビルドの道具を外から取って実行するため |
 | SDK の部品 | `setup-android-sdk.sh` が `build-tools;36.0.0`・`platforms;android-37.0` を入れる。`platform-tools` は AGP が `gradlew check` の中で自動で入れる（ライセンスのファイルがあるため。版は AGP が決める。確かめたときは 37.0.3） | AGP が必要とする部品を外から取るため |
-| Android SDK のライセンス | `android sdk install` は、確認なしに `licenses/android-sdk-license` を作る。つまり Android SDK のライセンスに同意したことになる | 同意は人が行う。承認をもって同意とするか決めたい |
-| クラウド環境の設定 | セットアップスクリプトに3行を足す。ネットワークの許可は `dl.google.com` を足し済みで、これ以上足さない | 環境の設定は人だけが変える |
+| Android SDK のライセンス | `android sdk install` は、確認なしに `licenses/android-sdk-license` を作る。つまり Android SDK のライセンスに同意したことになる | 同意は開発者が行う。承認をもって同意とするか決めたい |
+| クラウド環境の設定 | セットアップスクリプトに3行を足す。ネットワークの許可は `dl.google.com` を足し済みで、これ以上足さない | 環境の設定は開発者だけが変える |
 | 担当の権限 | `test-writer` の `tools` に `Bash` を足す | 担当ができることが増えるため |
 
 ## リスク
@@ -291,7 +291,7 @@ fi
 
 ## テスト方針
 - このタスクには spec.md の受け入れ条件（F番号）がない。このため、F番号付きのテストは書かない
-- 代わりに、次の確認項目（V-1〜V-12）で確かめる。実装担当がクラウドで実行し、結果を報告に書く（V-10 は人が PC で行う）
+- 代わりに、次の確認項目（V-1〜V-12）で確かめる。実装担当がクラウドで実行し、結果を報告に書く（V-10 は開発者が PC で行う）
 
 | 受け入れ条件 | テスト（クラス名・テスト名） | 種類（単体/Robolectric UI） |
 |---|---|---|
@@ -303,9 +303,9 @@ fi
 | V-5 SDK がどこにもないとき | `/opt/android-sdk` を `mv` で一時的に退避し、`ANDROID_HOME`・`ANDROID_SDK_ROOT` を外し、`HOME` を空の一時ディレクトリにして実行する。メッセージが出て終了コード 2 になることを確かめる。退避・実行・終了コードの記録・戻すまでを、1つのコマンドで行う（途中で失敗しても戻るように、`&&` ではなく `;` でつなぐ）。例：`mv /opt/android-sdk /opt/android-sdk.bak; (env -u ANDROID_HOME -u ANDROID_SDK_ROOT HOME="$(mktemp -d)" bash scripts/check.sh; echo "exit=$?"); mv /opt/android-sdk.bak /opt/android-sdk`。最後に `/opt/android-sdk` が戻ったことを確かめる（確認したいこと 13） | 手で実行（クラウド） |
 | V-6 Java の決め方 | (1) `release` に `JAVA_VERSION="17"` と書いた偽の `JAVA_HOME` を渡しても、`PATH` の Java 21（候補 2）に切り替わって動く。(2) 偽の `JAVA_HOME` と `java` のない `PATH` で実行すると、標準エラー出力の Java の行が `/usr/lib/jvm/java-21-openjdk-amd64`（候補 3）になる。判定はこの行だけにし、Gradle が最後まで動くかは問わない。この環境は `/bin` が `/usr/bin` へのリンクで、`gradlew` が使う `ls`・`uname`・`xargs`・`sed` も `/usr/bin` にある。このため `java` のない `PATH` は、`check.sh` が使うコマンドだけのリンクを置いた一時ディレクトリで作る。(3) CRLF で `JAVA_VERSION="21"` と書いた偽の `JAVA_HOME` は 21 と判定される。(4) Java が1つもないときのメッセージと終了コード 2 は、実行では作りにくい（`/usr/lib/jvm` で見つかる。`/bin` が `/usr/bin` へのリンクの環境もある）ので、コードを読んで確かめる | 手で実行（クラウド）とコードの確認 |
 | V-7 別のディレクトリから実行できる | `/tmp` などから `bash <リポジトリ>/scripts/check.sh --dry-run` が動く | 手で実行（クラウド） |
-| V-8 SDK の入れ方が再現できる | 新しいクラウドセッションで、人が手を加えずにセットアップスクリプト（案 C）だけで SDK が入り、`licenses/android-sdk-license` ができ、V-1 が通る。`setup-android-sdk.sh` を2回実行しても、2回目は取得と部品の導入を飛ばす | 手で実行（クラウド。新しいセッションは進行役か人が開く）。セッションが clone するブランチに `setup-android-sdk.sh` がないと動かないので、マージの後でないと確かめられないことがある。そのときは、作業ブランチで `setup-android-sdk.sh` を手で（root で）実行して確かめ、新しいセッションでの確認はマージの後に人か進行役が行う |
+| V-8 SDK の入れ方が再現できる | 新しいクラウドセッションで、開発者が手を加えずにセットアップスクリプト（案 C）だけで SDK が入り、`licenses/android-sdk-license` ができ、V-1 が通る。`setup-android-sdk.sh` を2回実行しても、2回目は取得と部品の導入を飛ばす | 手で実行（クラウド。新しいセッションは進行役か開発者が開く）。セッションが clone するブランチに `setup-android-sdk.sh` がないと動かないので、マージの後でないと確かめられないことがある。そのときは、作業ブランチで `setup-android-sdk.sh` を手で（root で）実行して確かめ、新しいセッションでの確認はマージの後に開発者か進行役が行う |
 | V-9 改行コードと実行権限 | `git ls-files --eol scripts/*.sh` が `i/lf w/lf`、`git ls-files -s scripts/*.sh` が `100755` | 手で実行 |
-| V-10 PC の手順が変わらない | PC で `scripts\check.ps1` が今までどおり通る（`check.ps1` は変えていない） | 手で実行（PC。人） |
+| V-10 PC の手順が変わらない | PC で `scripts\check.ps1` が今までどおり通る（`check.ps1` は変えていない） | 手で実行（PC。開発者） |
 | V-11 個人情報を書いていない | 追加・変更したファイルに、個人名の入ったパス（`/home/<名前>`・`C:\Users\<名前>`）やメールアドレスがない | 手で実行（`git diff` を目で見る） |
 | V-12 SHA-256 の照合が効く | スクリプトの SHA-256 を一時的に1文字変えて空の `ANDROID_HOME` に向けて実行すると、0 以外で止まり、`cmdline-tools/latest` ができない。確かめたら戻し、コミットしない | 手で実行（クラウド） |
 

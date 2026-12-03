@@ -14,7 +14,7 @@ T番号は3桁の通し番号。一度付けた番号は付け直さず、新し
 ## 土台（画面より下の層と、画面の設計）
 - [ ] T003 domain：`Memo`・`MemoBody`・見出しの取り出し・`MemoRepository` のインターフェースと、素の JUnit のテスト
 - [ ] T004 data：Room の Entity・DAO・`RoomMemoRepository` と、そのテスト（依存追加：Room・KSP。承認が必要）
-- [ ] T011 画面のモックアップ：一覧・編集・削除の確認・破棄の確認の4画面を SVG で `docs/mockups/` に作る。人が承認したら spec.md から参照し、spec.md の TODO（日時の表示形式・空のときの保存ボタン・一覧の長押し削除）を決める（番号は追加順のため T011。T005 より前に行う）
+- [ ] T011 画面のモックアップ：一覧・編集・削除の確認・破棄の確認の4画面を SVG で `docs/mockups/` に作る。開発者が承認したら spec.md から参照し、spec.md の TODO（日時の表示形式・空のときの保存ボタン・一覧の長押し削除）を決める（番号は追加順のため T011。T005 より前に行う）
 - [ ] T005 画面遷移の土台：Navigation Compose で一覧と編集の2画面をつなぐ（依存追加：Navigation Compose・lifecycle-viewmodel-compose・lifecycle-runtime-compose。承認が必要）
 
 ## 機能（F1〜F4 メモの基本操作）
@@ -24,4 +24,4 @@ T番号は3桁の通し番号。一度付けた番号は付け直さず、新し
 - [ ] T009 F4 メモ削除：確認ダイアログ付きの削除
 
 ## 仕上げ
-- [ ] T010 実機（Android 10）で受け入れ条件を一通り手で確認する（人が実施）
+- [ ] T010 実機（Android 10）で受け入れ条件を一通り手で確認する（開発者が実施）
