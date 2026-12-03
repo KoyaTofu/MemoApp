@@ -2,7 +2,7 @@
 
 タスクの中身は [tasks.md](tasks.md)、ここは「いつ何をしたか」の記録。
 
-**完了 2 / 13**（最終更新：2026-12-03）
+**完了 3 / 13**（最終更新：2026-12-03）
 
 ## WBS
 | WBS | T番号 | 作業 | 状態 | 着手日 | 完了日 | 計画・PR |
@@ -10,8 +10,8 @@
 | 1 | | **準備** | | | | |
 | 1.1 | T001 | 最小の Android プロジェクトと書類一式 | 完了 | 2026-12-02 | 2026-12-03 | 最初のコミット（PR なし） |
 | 1.2 | T012 | 文字コードと改行の統一 | 完了 | 2026-12-03 | 2026-12-03 | [計画](plans/T012_encoding.md)・PR #2 |
-| 1.3 | T013 | クラウドでの検証（`scripts/check.sh`） | PR 待ち | 2026-12-03 | | [計画](plans/T013_cloud-check.md)・PR #3 |
-| 1.4 | T002 | ktlint の導入 | 承認済み | 2026-12-03 | | [計画](plans/T002_ktlint.md) |
+| 1.3 | T013 | クラウドでの検証（`scripts/check.sh`） | 完了 | 2026-12-03 | 2026-12-03 | [計画](plans/T013_cloud-check.md)・PR #3 |
+| 1.4 | T002 | ktlint の導入 | PR 待ち | 2026-12-03 | | [計画](plans/T002_ktlint.md)・PR #4 |
 | 2 | | **土台** | | | | |
 | 2.1 | T003 | domain（Memo・MemoBody・MemoRepository） | 未着手 | | | |
 | 2.2 | T004 | data（Room） | 未着手 | | | |
@@ -28,8 +28,28 @@
 ## 完了の記録（新しい順）
 | 日付 | T番号 | できたこと |
 |---|---|---|
+| 2026-12-03 | T013 | `scripts/check.sh` と `scripts/setup-android-sdk.sh` を足し、クラウド（Linux）で `check` が通るようにした。SDK の入れ方は `docs/cloud-setup.md`。確認の結果は下の「T013 の確認」 |
 | 2026-12-03 | T012 | `.gitattributes`・`.editorconfig` を足し、UTF-8・CRLF（`gradlew`・`*.sh` は LF、`*.ps1` は BOM 付き）にそろえた。PC での確認は下の「T012 の PC での確認」 |
 | 2026-12-03 | T001 | 最小の Android プロジェクト（`scripts\check.ps1` が通る）と、AI 向けの書類一式・4担当の定義 |
+
+## T013 の確認（2026-12-03）
+計画の「テスト方針」の V-1〜V-12 を確かめた。詳しい結果は [計画](plans/T013_cloud-check.md) の「確認の結果」にある。
+
+| 確かめたこと | 結果 |
+|---|---|
+| V-1：クラウドで `bash scripts/check.sh` が通る | 通った。Maven Central の HTTP 429 で3回失敗し、数分おいて流し直した |
+| V-2〜V-7：引数の受け渡し・終了コード・Java と SDK の決め方・別のディレクトリからの実行 | 通った |
+| V-8：新しいセッションで SDK の入れ方が再現できる | 通った（下に詳しく書く） |
+| V-9：`*.sh` の改行（LF）と実行権限（`100755`） | 通った |
+| V-10：PC で `scripts\check.ps1` が今までどおり通る | 通った（開発者が PC で確かめた） |
+| V-11：個人情報を書いていない | 通った |
+| V-12：SHA-256 の照合が効く | 通った。1文字変えると終了コード 1 で止まった |
+
+V-8 は、マージの後に進行役が確かめた。
+- セットアップスクリプトの後に始まった最初のセッションで、手で何も入れずに確かめた
+- `/opt/android-sdk` に `build-tools/36.0.0`・`platforms/android-37.0`・`licenses/android-sdk-license` があった
+- `bash scripts/check.sh` は1回目に Maven Central の HTTP 429 で失敗した（`org.apache.groovy:groovy:4.0.29` の pom）
+- 4分おいて流し直すと `BUILD SUCCESSFUL` になった（単体テスト1件成功、失敗0）
 
 ## T012 の PC での確認（2026-12-03）
 | 確かめたこと | 結果 |

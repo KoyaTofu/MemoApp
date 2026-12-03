@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ktlint)
 }
 
 android {
@@ -41,6 +42,10 @@ android {
             }
         }
     }
+}
+
+ktlint {
+    version.set(libs.versions.ktlint)
 }
 
 dependencies {

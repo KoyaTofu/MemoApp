@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lint と単体テストをまとめて実行する（AGENTS.md「コマンド」）
+# Android lint・ktlint・単体テストをまとめて実行する（AGENTS.md「コマンド」）
 # 使い方: bash scripts/check.sh [追加の Gradle 引数]
 #
 # - Robolectric（SDK 36）は Java 21 が必要。JAVA_HOME → PATH の java → /usr/lib/jvm の順に Java 21 以上を探す

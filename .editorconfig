@@ -10,6 +10,13 @@ trim_trailing_whitespace = true
 [*.{kt,kts}]
 indent_style = space
 indent_size = 4
+# ktlint の設定（理由は docs/adr/T002_ktlint.md）
+ktlint_code_style = android_studio
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# テスト名は日本語で書くため、関数名の規則だけ止める
+[app/src/test/**/*.kt]
+ktlint_standard_function-naming = disabled
 
 [*.xml]
 indent_style = space

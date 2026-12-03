@@ -12,6 +12,9 @@ tools: Read, Grep, Glob, Write, Edit, PowerShell, Bash
 2. テストは仕様（spec.md）から書く。実装がどうなっているかに合わせない
 3. テストがコンパイルできるように、必要な型や関数は「空の実装」（本体を `TODO()`（呼ぶと例外を投げる）だけにするなど）で用意してよい。中身は書かない
 4. `scripts\check.ps1 -x lint` を実行し、コンパイルが通ることと、新しいテストが「まだ実装がないため」失敗することを確かめる（Linux では `bash scripts/check.sh -x lint`）
+   - このコマンドでは ktlint も動く。ktlint で落ちたら `ktlintFormat`（PC：`.\gradlew.bat ktlintFormat`、Linux：`./gradlew ktlintFormat`。Java 21 と `ANDROID_HOME` が必要）で整形する。直せない違反は手で直し、流し直す
+   - 新しいテストの失敗が、ktlint ではなく `test` のタスクで起きていることを確かめる
+   - 整形で自分が書いたファイル以外が変わったら、戻して報告する
 5. 書いたテストと、それぞれが失敗する理由を一覧にして報告する
 
 ## してはいけないこと
