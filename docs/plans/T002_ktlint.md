@@ -279,7 +279,7 @@
 #### 「自動テストで確かめられないもの」の2項目
 | 計画の項目 | 実行したこと | 結果 |
 |---|---|---|
-| PC で `check.ps1 -x lint` が通る | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1 -x lint` | 通った。`BUILD SUCCESSFUL`。40 タスクで、すべて `UP-TO-DATE` だった。直前の引数なしの実行と入力が同じためである。引数なしより 9 タスク少ない |
+| PC で `check.ps1 -x lint` が通る | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1 -x lint` | 通った。`BUILD SUCCESSFUL`。40 タスクで、すべて `UP-TO-DATE` だった。直前の引数なしの実行と入力が同じためと見られる。引数なしより 9 タスク少ない。テストは実行されていない（すべて `UP-TO-DATE`）。テストが動くことはクラウドの V-5 (2) で確かめた |
 | Android Studio で Gradle の同期が通る | Android Studio で開いて同期した | 通った（Android Studio の更新の後）。最初は失敗した。経緯は表の下に書く |
 
 - 同期の最初の失敗：「AGP 9.5.1 に未対応（対応は AGP 9.1.1 まで）」と出た
@@ -294,5 +294,5 @@
 |---|---|---|
 | V-1 の前の改行の確認 | `git ls-files --eol '*.kt' '*.kts'` | 6件すべて `i/lf w/crlf` だった |
 | V-1 | `powershell -ExecutionPolicy Bypass -File scripts\check.ps1`（引数なし） | 通った。`BUILD SUCCESSFUL`。49 タスクを実行した。Android lint のレポート（`lint-results-debug.html`・`.sarif`）が出た |
-| V-8 | `.\gradlew.bat ktlintFormat` のあと `git status` | 通った。変更なし（working tree clean） |
-| Android Studio の整形とぶつからない（「ktlint の設定」の `android_studio` を選んだ理由） | `Theme.kt` に Reformat Code（Ctrl+Alt+L）をかけたあと `git status` | 通った。差分なし。同期の前と、更新して同期が通った後の両方で差分なし |
+| V-8 (2) | `.\gradlew.bat ktlintFormat` のあと `git status` | 通った。変更なし（working tree clean）。`ktlintFormat` の後の改行（V-8 (1)）は PC では確かめていない（改行の確認は整形の前に行った）。`eol=crlf` のもとでは `git status` は改行の変化を見ないため。V-8 (1) はクラウドで確かめた（「83c5a37 の時点の結果」の V-8） |
+| Android Studio の整形とぶつからない（「ktlint の設定」の `android_studio` を選んだ理由） | `Theme.kt` に Reformat Code（Ctrl+Alt+L）をかけたあと `git status` | 通った。同期の前と、更新して同期が通った後の両方で差分なし |
