@@ -30,12 +30,17 @@
 
 ## 確認なしでしてよい操作
 - 作業ブランチ `feature/*` でのコミット
-- 作業ブランチの push と PR の作成（`scripts\check.ps1` か `scripts/check.sh` が通り、レビュー担当の確認が終わった後）
+- 作業ブランチ `feature/*` への push（いつでもよい。セーブポイントとして区切りごとに行う）
+  - push の前に、差分に個人情報（上の「公開リポジトリのルール」）がないか確かめる。公開リポジトリなので、push した途中の状態も誰でも見られる
+- PR の作成（`scripts\check.ps1` か `scripts/check.sh` が通り、レビュー担当の確認が終わった後）
+  - 機能実装では -3 の開発者の承認の後、書類の工程では成果物の開発者の承認の後に作る
+  - 下書きの PR は作らない
 - `scripts\check.ps1`・`scripts/check.sh`・`gradlew assembleDebug` などのビルドとテストの実行
 - クラウドのコンテナでの `scripts/setup-android-sdk.sh` の実行（Android SDK を入れる。[cloud-setup.md](cloud-setup.md)）
 
 ## してはいけない操作
 - `main` へのコミット → 作業ブランチにコミットして PR を作る（例外は最初のコミットだけで、開発者の承認を得て行う）
 - PR のマージ、`main` への push、force push、履歴の書き換え → 開発者に依頼する
+  - PR はすべて開発者がスカッシュマージする（作業ブランチの途中のコミットを `main` に残さないため）
 - テストや lint を止めて通す（`@Ignore`、`lint { abortOnError = false }` など） → 原因を直すか報告する
-- 通信権限（`INTERNET`）の追加 → 通信しない方針なので、まず仕様（spec.md）の更新を提案する
+- 通信権限（`INTERNET`）の追加 → 通信しない方針なので、まず仕様（`docs/requirements/spec.md`）の更新を提案する
