@@ -2,7 +2,7 @@
 
 タスクの中身は [tasks.md](tasks.md)、ここは「いつ何をしたか」の記録。
 
-**完了 3 / 13**（最終更新：2026-12-03）
+**完了 4 / 13**（最終更新：2026-12-04）
 
 ## WBS
 | WBS | T番号 | 作業 | 状態 | 着手日 | 完了日 | 計画・PR |
@@ -11,7 +11,7 @@
 | 1.1 | T001 | 最小の Android プロジェクトと書類一式 | 完了 | 2026-12-02 | 2026-12-03 | 最初のコミット（PR なし） |
 | 1.2 | T012 | 文字コードと改行の統一 | 完了 | 2026-12-03 | 2026-12-03 | [計画](plans/T012_encoding.md)・PR #2 |
 | 1.3 | T013 | クラウドでの検証（`scripts/check.sh`） | 完了 | 2026-12-03 | 2026-12-03 | [計画](plans/T013_cloud-check.md)・PR #3 |
-| 1.4 | T002 | ktlint の導入 | PR 待ち | 2026-12-03 | | [計画](plans/T002_ktlint.md)・PR #4 |
+| 1.4 | T002 | ktlint の導入 | 完了 | 2026-12-03 | 2026-12-03 | [計画](plans/T002_ktlint.md)・PR #4 |
 | 2 | | **土台** | | | | |
 | 2.1 | T003 | domain（Memo・MemoBody・MemoRepository） | 未着手 | | | |
 | 2.2 | T004 | data（Room） | 未着手 | | | |
@@ -28,9 +28,30 @@
 ## 完了の記録（新しい順）
 | 日付 | T番号 | できたこと |
 |---|---|---|
+| 2026-12-03 | T002 | ktlint（ktlint-gradle 14.2.0・ktlint 1.8.0）を入れ、`check` で Android lint・ktlint・単体テストがまとめて動くようにした。書式は `android_studio`。確認の結果は下の「T002 の確認」 |
 | 2026-12-03 | T013 | `scripts/check.sh` と `scripts/setup-android-sdk.sh` を足し、クラウド（Linux）で `check` が通るようにした。SDK の入れ方は `docs/cloud-setup.md`。確認の結果は下の「T013 の確認」 |
 | 2026-12-03 | T012 | `.gitattributes`・`.editorconfig` を足し、UTF-8・CRLF（`gradlew`・`*.sh` は LF、`*.ps1` は BOM 付き）にそろえた。PC での確認は下の「T012 の PC での確認」 |
 | 2026-12-03 | T001 | 最小の Android プロジェクト（`scripts\check.ps1` が通る）と、AI 向けの書類一式・4担当の定義 |
+
+## T002 の確認（2026-12-03）
+計画の「テスト方針」の V-1〜V-9 を確かめた。詳しい結果は [計画](plans/T002_ktlint.md) の「確認の結果」にある。
+
+| 確かめたこと | 結果 |
+|---|---|
+| V-1：既存のコード（CRLF）で `check` が通る | 通った（クラウドの `check.sh` と、PC の `check.ps1` の両方） |
+| V-2：ktlint が `.kt` を検査している | 通った。`app/src/main`・`app/src/test` に入れた違反で失敗した |
+| V-3：Compose の関数名の例外が効く | 通った（`android_studio` が効いている） |
+| V-4：日本語のテスト名の例外がテストにだけ効く | 通った |
+| V-5：`-x lint` で Android lint が外れ、単体テストは動く | 通った |
+| V-6：`-x lint` でも ktlint が動く | 通った（説明を「ktlint＋単体テスト（Android lint を除く）」にした根拠） |
+| V-7：ルートの `.kts` が検査されている | 通った |
+| V-8：整形で改行も中身も変わらない | 通った |
+| V-9：`check.ps1` の BOM と CRLF が保たれている | 通った |
+
+- 途中で計画を変えた。`-x ktlintCheck` では ktlint が外れなかったため、説明を変える案 2 で再承認を受けた
+- PC では開発者が確かめた。`check.ps1`（引数なしと `-x lint`）が通った
+- Android Studio の同期は、Rabbit 2（2026.2.2）に更新した後に通った（古い版は AGP 9.5.1 に未対応だった）
+- 同期で Android Studio が作った `gradle/gradle-daemon-jvm.properties` は、範囲外なのでコミットしていない
 
 ## T013 の確認（2026-12-03）
 計画の「テスト方針」の V-1〜V-12 を確かめた。詳しい結果は [計画](plans/T013_cloud-check.md) の「確認の結果」にある。
