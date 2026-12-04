@@ -492,3 +492,25 @@ AGENTS.md の「作業の進め方」に、次の表を足す。
 
 ### spec.md を直す案（開発者が直す）
 - 「目的」の2行目を「要件定義から設計・テスト・製造までの AI 開発フローを一から試す」にする（決定 20。T014 のマージの後）
+
+## 確認の結果（実装担当・2026-12-04・クラウド）
+| 項目 | 結果 | 確かめたこと |
+|---|---|---|
+| V-1 | 通った | 6a50bc8 で `bash scripts/check.sh` が終了コード 0（`BUILD SUCCESSFUL`）。キャッシュで全タスクが UP-TO-DATE だったため、`bash scripts/check.sh --rerun-tasks` でも流した。49 タスクすべてが動き（`:app:lint`・`:app:ktlintMainSourceSetCheck`・`:app:testDebugUnitTest` を含む）、終了コード 0。`MainActivityTest` は1件成功、失敗 0 |
+| V-2 | 通った | (1) 計画どおりの除外で `docs/spec.md`・`docs/mockups` が0件。(2) `spec.md` と `spec\b` を1件ずつ見た。パスとリンクはすべて `docs/requirements/spec.md`。ほかは、パスを書いた後の短い呼び方（「spec.md の F番号」など）だけ。「spec を読んで」は残っていない |
+| V-3 | 通った（下の補足を参照） | 追加・変更した Markdown の相対リンク 38 件（計画を含む）を `test -e` で確かめた。計画以外はすべてある |
+| V-4 | 通った | `git diff --name-status -M main...HEAD -- docs/` に `R100 docs/spec.md docs/requirements/spec.md`。`git log --follow` に移す前のコミット（6887ba2・7e658ad・5928ad1）が出る |
+| V-5 | 通った | tasks.md と WBS の T番号（枝番を含む30件）が一致した。状態を持つ行は 26（完了 4・実装中 1・未着手 21）で、「完了 4 / 26」と合う。tasks.md のチェックも4件 |
+| V-6 | 通った | `git ls-files --eol` で、追加・変更・移動したファイルはすべて `i/lf w/crlf`。`git diff main...HEAD --stat -- scripts/` は空 |
+| V-7 | レビュー担当が確かめる | — |
+| V-8 | 前半は通った（後半はマージの後） | 4つの `.claude/agents/*.md` の先頭を YAML として読み、`name`・`description`・`tools` がそろっている。`name` と `tools` の行は変えていない。新しいセッションで4つの担当が一覧に出るかは、マージの後に進行役か開発者が確かめる |
+| V-9 | 通った | 最初のコミット（acf3419）の `git show --stat` は `docs/progress.md` と `docs/tasks.md` だけ |
+| V-10 | 通った | `git diff main...HEAD` に、個人名の入ったパスとメールアドレスがない（検索し、目でも見た）。push のたびに同じ確認をした |
+| V-11 | 通った | 足した行の「ユーザー」は、「ユーザーシナリオ」と、決まりの引用（「ユーザーと書かない」など）、この計画の V-11 の行だけ |
+
+- V-3 の補足：この計画の中に、ほかのファイルに書く文の例として `](plans/T002_ktlint.md)`・`](progress.md)` などがある。この計画のフォルダーから見るとリンク切れになる。承認された文なので直していない（レビュー担当の判断に任せる）
+- コミットの順：T002 の完了（acf3419）→ 計画を承認済みにする（746cadb）→ spec.md の移動だけ（f424331）→ 工程の見直し（3つ）
+- 計画から外れた点・計画にない判断
+  - `docs/glossary.md` の「開発の用語」に、計画の一覧にない「要件定義」「書類の工程」「製造」も足した。どれも新しい書類で使う言葉のため
+  - AGENTS.md の「git と PR」に、土台・環境整備では実装担当が計画を作業ブランチにコミットする（今までどおり）ことを書いた
+  - WBS の T014 の状態は「実装中」にした。「レビュー中」は、新しい書き方ではレビュー担当の変化として進行役が付けるため
