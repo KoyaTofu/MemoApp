@@ -56,14 +56,14 @@ MemoApplication.kt  依存を組み立てる（手書きの DI）
 | フォルダー | 置くもの | 名前 |
 |---|---|---|
 | `docs/requirements/` | 仕様（`spec.md`）・概念設計・ユーザーシナリオ | `spec.md`・`concept.md`・`scenarios.md` |
-| `docs/design/` | 画面設計・モックアップ・機能ごとの設計書（基本設計・詳細設計・単体テスト設計） | `screens.md`・`mockups/<画面>.svg`・`<T番号>_<名前>.md`（例：`T006_memo-list.md`）・ひな形 `_template.md` |
+| `docs/design/` | 画面設計・モックアップ・機能ごとの設計書（基本設計・詳細設計・単体テスト設計） | `screens.md`・`mockups/<画面>.svg`・`<F番号>_<名前>.md`（例：`F1_memo-list.md`）・ひな形 `_template.md` |
 | `docs/test-design/` | シナリオテスト設計・結合テスト設計 | `scenario-test.md`・`integration-test.md` |
 | `docs/plans/` | 土台・環境整備・書類の工程のタスクの計画 | `<T番号>_<名前>.md` |
 | `docs/adr/` | 設計判断 | `<T番号>_<名前>.md` |
 
 - 1つしかない書類（`spec.md`・`screens.md` など）は、名前に番号を付けない
 - 単体テスト設計は、機能の設計書の中の1節（「単体テスト設計」）にする。`docs/test-design/` には置かない
-- 機能の設計書の名前には、枝番ではなく機能の T番号を付ける（3つの枝番で1つの書類を使うため）
+- 機能の設計書の名前には、T番号ではなく機能の F番号を付ける（設計書は機能を説明する書類で、F番号は仕様とテストのコメントと同じ番号のため）。T番号との結び付きは、設計書の冒頭の「対象のタスク」の行で保つ
 
 ## コーディング規約
 - 単一方向データフロー：ViewModel は画面の状態を1つの `UiState`（data class）にまとめて `StateFlow` で公開し、利用者の操作は ViewModel の関数（`onSaveClick()` など）で受け取る。Composable から状態を直接書き換えない
@@ -102,7 +102,7 @@ MemoApplication.kt  依存を組み立てる（手書きの DI）
 
 | 順 | 枝番 | 担当 | やること | 次に進む条件 |
 |---|---|---|---|---|
-| 1 | -1 | 進行役 | `main` から作業ブランチ `feature/<設計書と同じ名前>` を作る | — |
+| 1 | -1 | 進行役 | `main` から作業ブランチ `feature/<機能の T番号>_<設計書の名前の部分>` を作る | — |
 | 2 | -1 | 計画担当 | `docs/design/_template.md` をコピーして設計書を作り、基本設計・詳細設計を書く。コードは書かない | — |
 | 3 | -1 | レビュー担当 | 設計書をレビューし、文章を整える | 指摘が解決した |
 | 4 | -1 | **開発者** | 設計を承認する | 設計書の「承認の記録」に -1 の日付が入っている |
@@ -159,8 +159,8 @@ MemoApplication.kt  依存を組み立てる（手書きの DI）
 | 作業ブランチ | `feature/<計画と同じ名前>` | `feature/T003_domain-model` |
 | ADR | `docs/adr/<判断したタスクのT番号>_<名前>.md` | `docs/adr/T006_date-format.md` |
 | 枝番の T番号 | `<T番号>-<1〜3>` | `T006-1` |
-| 機能の設計書 | `docs/design/<T番号>_<名前>.md`（ひな形 `docs/design/_template.md` をコピー） | `docs/design/T006_memo-list.md` |
-| 機能の作業ブランチ | `feature/<設計書と同じ名前>`（3つの枝番で共有する） | `feature/T006_memo-list` |
+| 機能の設計書 | `docs/design/<F番号>_<名前>.md`（ひな形 `docs/design/_template.md` をコピー）。タイトルは `設計書 <F番号>：（機能の名前）` | `docs/design/F1_memo-list.md` |
+| 機能の作業ブランチ | `feature/<機能の T番号>_<設計書の名前の部分>`（3つの枝番で共有する） | `feature/T006_memo-list` |
 | 枝番のコミット | メッセージを枝番で始める | `T006-2: 一覧の単体テストを書く` |
 
 - T番号は3桁（`T001`）にし、ファイル名が番号順に並ぶようにする。名前は英小文字とハイフン

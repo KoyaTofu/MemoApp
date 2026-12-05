@@ -32,19 +32,19 @@ T番号は3桁の通し番号。一度付けた番号は付け直さず、新し
 - [ ] T005 画面遷移の土台：Navigation Compose で一覧と編集の2画面をつなぐ（依存追加：Navigation Compose・lifecycle-viewmodel-compose・lifecycle-runtime-compose。承認が必要）
 
 ## 機能実装（F1〜F4 メモの基本操作）
-- T006 F1 メモ一覧：一覧の表示・0件の案内・タップで編集へ（設計書 `docs/design/T006_memo-list.md`・ブランチ `feature/T006_memo-list`）
+- T006 F1 メモ一覧：一覧の表示・0件の案内・タップで編集へ（設計書 `docs/design/F1_memo-list.md`・ブランチ `feature/T006_memo-list`）
   - [ ] T006-1 設計（基本設計・詳細設計）
   - [ ] T006-2 単体テスト設計とテストのコード（失敗するテスト）
   - [ ] T006-3 製造（`check` を通して PR を作る）
-- T007 F2 メモ作成：追加ボタン・保存ボタン・空のメモは保存しない（設計書 `docs/design/T007_memo-create.md`・ブランチ `feature/T007_memo-create`）
+- T007 F2 メモ作成：追加ボタン・保存ボタン・空のメモは保存しない（設計書 `docs/design/F2_memo-create.md`・ブランチ `feature/T007_memo-create`）
   - [ ] T007-1 設計（基本設計・詳細設計）
   - [ ] T007-2 単体テスト設計とテストのコード（失敗するテスト）
   - [ ] T007-3 製造（`check` を通して PR を作る）
-- T008 F3 メモ編集：既存メモの編集・保存・未保存の破棄確認（設計書 `docs/design/T008_memo-edit.md`・ブランチ `feature/T008_memo-edit`）
+- T008 F3 メモ編集：既存メモの編集・保存・未保存の破棄確認（設計書 `docs/design/F3_memo-edit.md`・ブランチ `feature/T008_memo-edit`）
   - [ ] T008-1 設計（基本設計・詳細設計）
   - [ ] T008-2 単体テスト設計とテストのコード（失敗するテスト）
   - [ ] T008-3 製造（`check` を通して PR を作る）
-- T009 F4 メモ削除：確認ダイアログ付きの削除（設計書 `docs/design/T009_memo-delete.md`・ブランチ `feature/T009_memo-delete`）
+- T009 F4 メモ削除：確認ダイアログ付きの削除（設計書 `docs/design/F4_memo-delete.md`・ブランチ `feature/T009_memo-delete`）
   - [ ] T009-1 設計（基本設計・詳細設計）
   - [ ] T009-2 単体テスト設計とテストのコード（失敗するテスト）
   - [ ] T009-3 製造（`check` を通して PR を作る）
